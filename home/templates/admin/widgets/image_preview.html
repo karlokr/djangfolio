@@ -1,0 +1,4 @@
+<div class="admin-image-field">
+  <img class="admin-image-preview" alt=""{% if widget.is_initial %} src="{{ widget.value.url }}"{% else %} hidden{% endif %}>
+  <div class="admin-image-controls">{% include "admin/widgets/clearable_file_input.html" %}</div>
+</div>

@@ -1,0 +1,89 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static %}
+{# Dashboard: shortcuts, counts, recent posts and every section of the admin. #}
+
+{% block bodyclass %}{{ block.super }} dashboard{% endblock %}
+{% block coltype %}colM{% endblock %}
+{% block nav-breadcrumbs %}{% endblock %}
+{% block nav-sidebar %}{% endblock %}
+{% block content_title %}{% endblock %}
+
+{% block content %}
+<div id="content-main" class="admin-dash">
+  <div class="admin-dash-hello">
+    <h1>{% if site_owner_first_name %}Hi, {{ site_owner_first_name }}{% else %}Dashboard{% endif %}</h1>
+    <p>What would you like to work on?</p>
+    <div class="admin-dash-actions">
+      {% if dash.new_post_url %}<a class="primary" href="{{ dash.new_post_url }}">&#9998; Write a post</a>{% endif %}
+      {% if dash.projects_url %}<a href="{{ dash.projects_url }}">Projects</a>{% endif %}
+      {% if dash.resume_url %}<a href="{{ dash.resume_url }}">Resume</a>{% endif %}
+      {% if dash.site_config_url %}<a href="{{ dash.site_config_url }}">Site configuration</a>{% endif %}
+      <a href="/" target="_blank" rel="noopener">View site &#8599;</a>
+    </div>
+  </div>
+
+  <div class="admin-dash-stats">
+    <a class="admin-stat" href="{{ dash.posts_url }}"><b>{{ dash.posts_published }}</b><span>Published posts</span></a>
+    <a class="admin-stat" href="{{ dash.drafts_url }}"><b>{{ dash.posts_draft }}</b><span>Drafts</span></a>
+    <a class="admin-stat" href="{{ dash.projects_url }}"><b>{{ dash.projects }}</b><span>Projects</span></a>
+  </div>
+
+  <div class="admin-dash-cols">
+    <section class="admin-card">
+      <h2>Recent posts {% if dash.posts_url %}<a href="{{ dash.posts_url }}">All posts</a>{% endif %}</h2>
+      {% if dash.recent_posts %}
+      <ul>
+        {% for item in dash.recent_posts %}
+        <li>
+          {% if item.post.featured_image %}<img class="admin-thumb" src="{{ item.post.featured_image.url }}" alt="" loading="lazy">{% else %}<span class="admin-thumb-empty"></span>{% endif %}
+          <div class="grow">
+            <a href="{{ item.url }}">{{ item.post.title }}</a>
+            <small>{{ item.post.created_date|date:"M j, Y" }}</small>
+          </div>
+          {% if item.post.published %}<span class="admin-pill admin-pill-ok">Published</span>{% else %}<span class="admin-pill">Draft</span>{% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="empty">No posts yet.</p>
+      {% endif %}
+    </section>
+
+    <section class="admin-card">
+      <h2>Your recent changes</h2>
+      {% if dash.recent_actions %}
+      <ul>
+        {% for entry in dash.recent_actions %}
+        <li>
+          <div class="grow">
+            {% if entry.is_deletion or not entry.get_admin_url %}<span>{{ entry.object_repr }}</span>{% else %}<a href="{{ entry.get_admin_url }}">{{ entry.object_repr }}</a>{% endif %}
+            <small>{% if entry.is_addition %}Added{% elif entry.is_change %}Changed{% else %}Deleted{% endif %}{% if entry.content_type %} &middot; {{ entry.content_type.name|capfirst }}{% endif %} &middot; {{ entry.action_time|timesince }} ago</small>
+          </div>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="empty">Nothing yet.</p>
+      {% endif %}
+    </section>
+  </div>
+
+  <div class="admin-sections">
+    {% for app in app_list %}
+    <section class="admin-card">
+      <h2>{{ app.name }}</h2>
+      <ul>
+        {% for model in app.models %}
+        <li>
+          {% if model.admin_url %}<a href="{{ model.admin_url }}">{{ model.name }}</a>{% else %}<span>{{ model.name }}</span>{% endif %}
+          {% if model.add_url %}<a class="add" href="{{ model.add_url }}">+ Add</a>{% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
+
+{% block sidebar %}{% endblock %}
