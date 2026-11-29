@@ -1,0 +1,171 @@
+{% extends "admin/change_form.html" %}
+{% load i18n admin_urls static %}
+{# Writing-focused layout for blog posts: a wide editor with live preview, and #}
+{# the post's settings in a sidebar. Field widgets are the admin's own, so #}
+{# validation, autocomplete, date pickers and uploads work as usual. #}
+
+{% block extrastyle %}{{ block.super }}
+<link rel="stylesheet" href="{% static 'katex/dist/katex.min.css' %}">
+<link rel="stylesheet" href="{% static '@highlightjs/cdn-assets/styles/github.min.css' %}" id="pe-hljs-light">
+<link rel="stylesheet" href="{% static '@highlightjs/cdn-assets/styles/github-dark.min.css' %}" id="pe-hljs-dark" disabled>
+<link rel="stylesheet" href="{% static 'blog/admin/post_editor.css' %}">
+{% endblock %}
+
+{% block extrahead %}{{ block.super }}
+<script defer src="{% static '@highlightjs/cdn-assets/highlight.min.js' %}"></script>
+<script defer src="{% static 'katex/dist/katex.min.js' %}"></script>
+<script defer src="{% static 'katex/dist/contrib/auto-render.min.js' %}"></script>
+<script defer src="{% static 'blog/admin/post_editor.js' %}"></script>
+{% endblock %}
+
+{% block bodyclass %}{{ block.super }} post-editor-page{% endblock %}
+
+{% block object-tools %}{% endblock %}
+
+{% block form_top %}
+{% with form=adminform.form %}
+<div class="pe-bar">
+  <div class="pe-bar-left">
+    <a class="pe-back" href="{% url opts|admin_urlname:'changelist' %}" title="{% translate 'All posts' %}">&larr; {% translate 'Posts' %}</a>
+    {% if original.published %}
+      <span class="pe-status pe-status-live">{% translate 'Published' %}</span>
+    {% elif change %}
+      <span class="pe-status">{% translate 'Draft' %}</span>
+    {% else %}
+      <span class="pe-status">{% translate 'New post' %}</span>
+    {% endif %}
+    <span class="pe-stats" id="pe-stats" aria-live="polite"></span>
+    <span class="pe-dirty" id="pe-dirty" hidden>{% translate 'Unsaved changes' %}</span>
+  </div>
+  <div class="pe-bar-right">
+    {% if change and original.published %}
+      <a class="pe-btn pe-btn-ghost" href="{% url 'blog:blog_detail' original.slug %}" target="_blank" rel="noopener">{% translate 'View post' %} &#8599;</a>
+    {% endif %}
+    {% if change %}
+      <a class="pe-btn pe-btn-ghost" href="{% url opts|admin_urlname:'history' original.pk|admin_urlquote %}">{% translate 'History' %}</a>
+    {% endif %}
+    <button type="submit" name="_save" class="pe-btn pe-btn-ghost">{% translate 'Save & close' %}</button>
+    <button type="submit" name="_continue" class="pe-btn pe-btn-primary" title="Ctrl+S">{% translate 'Save' %}</button>
+  </div>
+</div>
+{% endwith %}
+{% endblock %}
+
+{% block field_sets %}
+{% with form=adminform.form %}
+<div class="pe-layout">
+  <div class="pe-main">
+    <div class="pe-title-wrap{% if form.title.errors %} pe-has-error{% endif %}">
+      {{ form.title.errors }}
+      {{ form.title }}
+    </div>
+    <div class="pe-slug{% if form.slug.errors %} pe-has-error{% endif %}">
+      <span class="pe-slug-prefix">/blog/</span>{{ form.slug }}<span class="pe-slug-suffix">/</span>
+      {{ form.slug.errors }}
+    </div>
+
+    <div class="pe-excerpt{% if form.excerpt.errors %} pe-has-error{% endif %}">
+      <label for="{{ form.excerpt.id_for_label }}">{% translate 'Excerpt' %}
+        <span class="pe-hint">{% translate 'Shown on the blog list and in search results' %}</span>
+        <span class="pe-count" data-count-for="{{ form.excerpt.id_for_label }}" data-count-max="300"></span>
+      </label>
+      {{ form.excerpt.errors }}
+      {{ form.excerpt }}
+    </div>
+
+    <div class="pe-editor{% if form.content.errors %} pe-has-error{% endif %}" id="pe-editor" data-mode="split">
+      <div class="pe-toolbar" role="toolbar" aria-label="{% translate 'Formatting' %}">
+        <div class="pe-tools">
+          <button type="button" data-md="heading" title="{% translate 'Heading' %}">H</button>
+          <button type="button" data-md="bold" title="{% translate 'Bold' %} (Ctrl+B)"><b>B</b></button>
+          <button type="button" data-md="italic" title="{% translate 'Italic' %} (Ctrl+I)"><i>I</i></button>
+          <button type="button" data-md="strike" title="{% translate 'Strikethrough' %}"><s>S</s></button>
+          <span class="pe-sep"></span>
+          <button type="button" data-md="link" title="{% translate 'Link' %} (Ctrl+K)">&#128279;</button>
+          <button type="button" data-md="image" title="{% translate 'Upload image' %}">&#128247;</button>
+          <button type="button" data-md="quote" title="{% translate 'Quote' %}">&ldquo;</button>
+          <button type="button" data-md="code" title="{% translate 'Inline code' %}">&lt;/&gt;</button>
+          <button type="button" data-md="codeblock" title="{% translate 'Code block' %}">{ }</button>
+          <span class="pe-sep"></span>
+          <button type="button" data-md="ul" title="{% translate 'Bulleted list' %}">&bull;&#8202;&#8212;</button>
+          <button type="button" data-md="ol" title="{% translate 'Numbered list' %}">1.</button>
+          <button type="button" data-md="table" title="{% translate 'Table' %}">&#9638;</button>
+          <button type="button" data-md="math" title="{% translate 'Math' %}">&sum;</button>
+          <button type="button" data-md="hr" title="{% translate 'Divider' %}">&mdash;</button>
+        </div>
+        <div class="pe-modes" role="group" aria-label="{% translate 'View' %}">
+          <button type="button" data-mode="write">{% translate 'Write' %}</button>
+          <button type="button" data-mode="split">{% translate 'Split' %}</button>
+          <button type="button" data-mode="preview">{% translate 'Preview' %}</button>
+          <button type="button" data-action="focus" title="{% translate 'Focus mode' %} (Esc {% translate 'to exit' %})">&#10530;</button>
+        </div>
+      </div>
+      {{ form.content.errors }}
+      {{ form.content }}
+      <input type="file" id="pe-image-input" accept="image/jpeg,image/png,image/gif,image/webp" hidden>
+      <div class="pe-editor-foot">
+        {% translate 'Markdown. Math: $x$ inline, $$x$$ on its own line. Drop or paste images into the text.' %}
+      </div>
+    </div>
+  </div>
+
+  <aside class="pe-side">
+    <section class="pe-card">
+      <h3>{% translate 'Publishing' %}</h3>
+      <label class="pe-switch" for="{{ form.published.id_for_label }}">
+        {{ form.published }}
+        <span class="pe-switch-track" aria-hidden="true"></span>
+        <span>{% translate 'Published' %}</span>
+      </label>
+      {{ form.published.errors }}
+      <div class="pe-field{% if form.created_date.errors %} pe-has-error{% endif %}">
+        <label>{% translate 'Publish date' %}</label>
+        {{ form.created_date.errors }}
+        {{ form.created_date }}
+      </div>
+      <div class="pe-field{% if form.author.errors %} pe-has-error{% endif %}">
+        <label for="{{ form.author.id_for_label }}">{% translate 'Author' %}</label>
+        {{ form.author.errors }}
+        {{ form.author }}
+      </div>
+    </section>
+
+    <section class="pe-card">
+      <h3>{% translate 'Featured image' %}</h3>
+      {% if original.featured_image %}
+        <img class="pe-featured-preview" id="pe-featured-preview" src="{{ original.featured_image.url }}" alt="">
+      {% else %}
+        <img class="pe-featured-preview" id="pe-featured-preview" alt="" hidden>
+      {% endif %}
+      {{ form.featured_image.errors }}
+      <div class="pe-file">{{ form.featured_image }}</div>
+      <div class="pe-field">
+        <label for="{{ form.featured_image_caption.id_for_label }}">{% translate 'Caption' %}</label>
+        {{ form.featured_image_caption.errors }}
+        {{ form.featured_image_caption }}
+      </div>
+    </section>
+
+    <section class="pe-card">
+      <h3>{% translate 'Organization' %}</h3>
+      <div class="pe-field">
+        <label for="{{ form.categories.id_for_label }}">{% translate 'Categories' %}</label>
+        {{ form.categories.errors }}
+        {{ form.categories }}
+      </div>
+      <div class="pe-field">
+        <label for="{{ form.tags.id_for_label }}">{% translate 'Tags' %}</label>
+        {{ form.tags.errors }}
+        {{ form.tags }}
+      </div>
+    </section>
+
+    {% if change and has_delete_permission %}
+      <a class="pe-delete" href="{% url opts|admin_urlname:'delete' original.pk|admin_urlquote %}">{% translate 'Delete post' %}</a>
+    {% endif %}
+  </aside>
+</div>
+{% endwith %}
+{% endblock %}
+
+{% block submit_buttons_bottom %}{% endblock %}

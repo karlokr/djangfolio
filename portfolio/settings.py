@@ -427,6 +427,10 @@ MARKDOWNX_MARKDOWN_EXTENSIONS = [
 ]
 
 MARKDOWNX_MARKDOWN_EXTENSION_CONFIGS = {}
+# The editor's live preview renders the way the post page does (math included).
+MARKDOWNX_MARKDOWNIFY_FUNCTION = 'blog.math_markdown.markdownify_with_math'
+# The post editor scrolls inside a fixed-height pane instead of growing.
+MARKDOWNX_EDITOR_RESIZABLE = False
 
 # Upload settings for MarkdownX
 MARKDOWNX_UPLOAD_CONTENT_TYPES = ['image/jpeg', 'image/png', 'image/gif', 'image/webp']

@@ -110,3 +110,37 @@ class MathMarkdownTests(SimpleTestCase):
         self.assertIn("{left: '\\\\[', right: '\\\\]', display: true}", source)
         self.assertNotIn("left: '$", source)
         self.assertEqual(source.count('renderMathInElement('), 1)
+
+
+class PostEditorAdminTests(TestCase):
+    """The blog post admin uses the writing layout and saves like any form."""
+
+    def setUp(self):
+        from django.contrib.auth import get_user_model
+        user = get_user_model().objects.create_superuser('editor', 'e@example.com', 'pw')
+        self.client.force_login(user)
+
+    def test_add_page_renders_editor(self):
+        response = self.client.get('/admin/blog/blogpost/add/')
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'id="pe-editor"')
+        self.assertContains(response, 'class="pe-title"')
+        self.assertContains(response, 'blog/admin/post_editor.js')
+
+    def test_save_from_editor(self):
+        from blog.models import BlogPost
+        tag, _ = BlogTag.objects.get_or_create(slug='python', defaults={'name': 'Python'})
+        response = self.client.post('/admin/blog/blogpost/add/', {
+            'title': 'Hello', 'slug': 'hello', 'author': 'Me', 'excerpt': 'Short.',
+            'content': 'Body with $x^2$.', 'featured_image_caption': '',
+            'tags': [tag.pk], 'created_date_0': '2026-11-29', 'created_date_1': '10:00:00',
+            '_continue': '1',
+        })
+        self.assertEqual(response.status_code, 302)
+        post = BlogPost.objects.get(slug='hello')
+        self.assertEqual(list(post.tags.all()), [tag])
+        self.assertFalse(post.published)
+
+    def test_preview_renders_math(self):
+        response = self.client.post('/markdownx/markdownify/', {'content': 'Area $a^2$'})
+        self.assertContains(response, '\\(a^2\\)')
