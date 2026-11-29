@@ -1,80 +1,174 @@
+"""Portfolio project admin: one form per project type, with its images,
+videos, details and links as compact rows. Link groups with no links start
+collapsed.
+"""
+from django import forms
 from django.contrib import admin
-from projects.models import *
+from django.db import models
+from django.urls import reverse
+from django.utils.html import format_html
 
-class FeatureInline(admin.StackedInline):
-    model = ProjectFeature
-    extra = 1
+from home.admin_widgets import ImagePreviewWidget
+from projects.models import (
+    CompanyProjectLink, GitHubProjectLink, InstitutionProjectLink, LiveProjectLink,
+    MathPhysicsProject, PlayStoreProjectLink, ProjectFeature, ProjectImage,
+    ProjectSpecialThanks, ProjectTeammate, ProjectVideo, SoftwareProject,
+    WebProject, WebsiteProjectLink,
+)
 
-class SpecialThanksInline(admin.StackedInline):
-    model = ProjectSpecialThanks
-    extra = 1
 
-class TeammatesInline(admin.StackedInline):
-    model = ProjectTeammate
-    extra = 1
+class RowsInline(admin.TabularInline):
+    """Compact rows; an empty group starts collapsed on an existing project."""
+    extra = 0
+    collapse_when_empty = True
 
-class ImageInline(admin.StackedInline):
+    def get_extra(self, request, obj=None, **kwargs):
+        return 0 if obj else 1
+
+    def get_formset(self, request, obj=None, **kwargs):
+        empty = obj is None or not self.model.objects.filter(project=obj).exists()
+        self.classes = ['collapse'] if (self.collapse_when_empty and empty and obj) else []
+        return super().get_formset(request, obj, **kwargs)
+
+
+class ImageInline(RowsInline):
     model = ProjectImage
-    extra = 1
+    collapse_when_empty = False
+    verbose_name_plural = 'Images'
+    formfield_overrides = {models.ImageField: {'widget': ImagePreviewWidget}}
 
-class VideoInline(admin.StackedInline):
+
+class VideoInline(RowsInline):
     model = ProjectVideo
-    extra = 1
+    verbose_name_plural = 'Videos'
 
-class GithubLinkInline(admin.StackedInline):
-    model = GitHubProjectLink
-    extra = 1
+    def formfield_for_dbfield(self, db_field, request, **kwargs):
+        field = super().formfield_for_dbfield(db_field, request, **kwargs)
+        if db_field.name == 'video':
+            field.help_text = 'Path to the video file, e.g. media/projects/2020/08/12/demo.mp4'
+        return field
 
-class CompanyLinkInline(admin.StackedInline):
-    model = CompanyProjectLink
-    extra = 1
 
-class LiveLinkInline(admin.StackedInline):
+class FeatureInline(RowsInline):
+    model = ProjectFeature
+    collapse_when_empty = False
+    verbose_name_plural = 'Features'
+
+
+class SpecialThanksInline(RowsInline):
+    model = ProjectSpecialThanks
+    verbose_name_plural = 'Special thanks'
+
+
+class TeammatesInline(RowsInline):
+    model = ProjectTeammate
+    verbose_name_plural = 'Teammates'
+
+
+class LinkInline(RowsInline):
+    fields = ['text', 'exact_url', 'pretty_url']
+
+
+class LiveLinkInline(LinkInline):
     model = LiveProjectLink
-    extra = 1
+    verbose_name_plural = 'Links: live site'
 
-class InstitutionLinkInline(admin.StackedInline):
-    model = InstitutionProjectLink
-    extra = 1
 
-class WebsiteLinkInline(admin.StackedInline):
+class GithubLinkInline(LinkInline):
+    model = GitHubProjectLink
+    verbose_name_plural = 'Links: GitHub'
+
+
+class WebsiteLinkInline(LinkInline):
     model = WebsiteProjectLink
-    extra = 1
+    verbose_name_plural = 'Links: website'
 
-class PlayStoreLinkInline(admin.StackedInline):
+
+class CompanyLinkInline(LinkInline):
+    model = CompanyProjectLink
+    verbose_name_plural = 'Links: company'
+
+
+class InstitutionLinkInline(LinkInline):
+    model = InstitutionProjectLink
+    verbose_name_plural = 'Links: institution'
+
+
+class PlayStoreLinkInline(LinkInline):
     model = PlayStoreProjectLink
-    extra = 1
+    verbose_name_plural = 'Links: Play Store'
 
-class MathPhysicsProjectAdmin(admin.ModelAdmin):
+
+class ProjectAdmin(admin.ModelAdmin):
     prepopulated_fields = {'slug': ('title',)}
-    model = MathPhysicsProject
+    list_display = ['thumbnail', 'title', 'technology', 'pub_date', 'page_link']
+    list_display_links = ['thumbnail', 'title']
+    search_fields = ['title', 'technology', 'short_description']
+    ordering = ['-pub_date']
     inlines = [
-        FeatureInline, SpecialThanksInline, 
-        TeammatesInline, ImageInline, VideoInline,
-        CompanyLinkInline, WebsiteLinkInline, GithubLinkInline,
-        InstitutionLinkInline, LiveLinkInline, PlayStoreLinkInline,
+        ImageInline, VideoInline, FeatureInline, TeammatesInline, SpecialThanksInline,
+        LiveLinkInline, GithubLinkInline, WebsiteLinkInline, CompanyLinkInline,
+        InstitutionLinkInline, PlayStoreLinkInline,
     ]
+    basics = ('title', 'slug', 'technology')
 
-class WebProjectAdmin(admin.ModelAdmin):
-    prepopulated_fields = {'slug': ('title',)}
-    model = WebProject
-    inlines = [
-        FeatureInline, SpecialThanksInline, 
-        TeammatesInline, ImageInline, VideoInline,
-        CompanyLinkInline, WebsiteLinkInline, GithubLinkInline,
-        InstitutionLinkInline, LiveLinkInline, PlayStoreLinkInline,
-    ]
+    def get_fieldsets(self, request, obj=None):
+        return (
+            ('Project', {'fields': self.basics}),
+            ('Descriptions', {
+                'fields': ('short_description', 'long_description'),
+                'description': 'HTML is allowed in both. The short one shows on the home '
+                               'page and in lists; the long one on the project page.',
+            }),
+            ('Placement', {
+                'fields': (('pub_date', 'css_id'),),
+                'description': 'Projects are listed newest first by date. The anchor is the '
+                               'id used for links to this project on the home page.',
+            }),
+        )
 
-class SoftwareProjectAdmin(admin.ModelAdmin):
-    prepopulated_fields = {'slug': ('title',)}
-    model = SoftwareProject
-    inlines = [
-        FeatureInline, SpecialThanksInline, 
-        TeammatesInline, ImageInline, VideoInline,
-        CompanyLinkInline, WebsiteLinkInline, GithubLinkInline,
-        InstitutionLinkInline, LiveLinkInline, PlayStoreLinkInline,
-    ]
+    def formfield_for_dbfield(self, db_field, request, **kwargs):
+        if db_field.name in ('short_description', 'long_description'):
+            rows = 3 if db_field.name == 'short_description' else 8
+            kwargs['widget'] = forms.Textarea(attrs={'rows': rows, 'class': 'admin-autogrow vLargeTextField'})
+        field = super().formfield_for_dbfield(db_field, request, **kwargs)
+        if db_field.name == 'pub_date' and field:
+            field.label = 'Sort date'
+        if db_field.name == 'css_id' and field:
+            field.label = 'Home page anchor'
+        return field
 
-admin.site.register(SoftwareProject, SoftwareProjectAdmin)
-admin.site.register(WebProject, WebProjectAdmin)
-admin.site.register(MathPhysicsProject, MathPhysicsProjectAdmin)
+    def get_queryset(self, request):
+        return super().get_queryset(request).prefetch_related('projectimage_set')
+
+    @admin.display(description='')
+    def thumbnail(self, obj):
+        image = next(iter(obj.projectimage_set.all()), None)
+        if not image:
+            return format_html('<span class="admin-thumb admin-thumb-empty"></span>')
+        return format_html('<img class="admin-thumb" src="{}" alt="" loading="lazy">', image.image.url)
+
+    @admin.display(description='Page')
+    def page_link(self, obj):
+        return format_html('<a href="{}" target="_blank" rel="noopener">View &#8599;</a>',
+                           reverse('projects:project_detail', args=[obj.slug]))
+
+
+@admin.register(SoftwareProject)
+class SoftwareProjectAdmin(ProjectAdmin):
+    pass
+
+
+@admin.register(WebProject)
+class WebProjectAdmin(ProjectAdmin):
+    pass
+
+
+@admin.register(MathPhysicsProject)
+class MathPhysicsProjectAdmin(ProjectAdmin):
+    basics = ('title', 'slug', 'technology', 'preview_type')
+
+    def formfield_for_dbfield(self, db_field, request, **kwargs):
+        if db_field.name == 'preview_type':
+            kwargs['widget'] = forms.Select(choices=[('pdf', 'PDF thumbnail'), ('img', 'Image')])
+        return super().formfield_for_dbfield(db_field, request, **kwargs)

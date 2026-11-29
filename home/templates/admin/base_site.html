@@ -1,0 +1,21 @@
+{% extends "admin/base.html" %}
+{% load static %}
+{# Every admin page: the site's admin theme and helpers (home/static/home/admin/). #}
+
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | {{ site_title }}{% endblock %}
+
+{% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static 'home/admin/theme.css' %}">{% endblock %}
+
+{% block extrahead %}{{ block.super }}<script defer src="{% static 'home/admin/admin.js' %}"></script>{% endblock %}
+
+{% block branding %}
+<div id="site-name"><a href="{% url 'admin:index' %}">
+  <span class="admin-brand-mark" aria-hidden="true">{{ site_owner_name|default:"A"|slice:":1" }}</span>
+  <span>{{ site_owner_name|default:site_header }}</span><span class="admin-brand-sub">Admin</span>
+</a></div>
+{% if user.is_anonymous %}
+  {% include "admin/color_theme_toggle.html" %}
+{% endif %}
+{% endblock %}
+
+{% block nav-global %}{% endblock %}

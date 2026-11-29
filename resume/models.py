@@ -75,7 +75,7 @@ class WorkExperience(models.Model):
     pub_date = models.DateTimeField(default=timezone.now)
 
     def __str__(self):
-        return '#' + str(self.pk)
+        return f'{self.title}, {self.company}'
 
     class Meta:
         ordering = ['-pub_date']
@@ -95,7 +95,7 @@ class AcademicExperience(models.Model):
     pub_date = models.DateTimeField(default=timezone.now)
 
     def __str__(self):
-        return '#' + str(self.pk)
+        return f'{self.experience_type}: {self.course}'
 
     class Meta:
         ordering = ['-pub_date']
@@ -118,7 +118,7 @@ class ResumeProject(models.Model):
     pub_date = models.DateTimeField(default=timezone.now)
 
     def __str__(self):
-        return '#' + str(self.pk)
+        return self.name
 
     class Meta:
         ordering = ['-pub_date']
@@ -141,7 +141,7 @@ class VolunteerWork(models.Model):
     pub_date = models.DateTimeField(default=timezone.now)
 
     def __str__(self):
-        return '#' + str(self.pk)
+        return f'{self.title}, {self.institution}'
 
     class Meta:
         ordering = ['-pub_date']

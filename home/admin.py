@@ -1,53 +1,39 @@
 from django.contrib import admin
 from django.db import models
+
+from .admin_mixins import SingletonAdminMixin
+from .admin_widgets import ImagePreviewWidget
 from .models import SiteConfiguration
 
-# Register your models here.
 
 @admin.register(SiteConfiguration)
-class SiteConfigurationAdmin(admin.ModelAdmin):
-    """Admin interface for Site Configuration"""
+class SiteConfigurationAdmin(SingletonAdminMixin, admin.ModelAdmin):
+    """The site-wide settings: one row, edited in place."""
 
-    # Treat scheme-less URLs (e.g. "github.com/me") as https. This matches the
-    # Django 6.0 default and silences the Django 5.x RemovedInDjango60Warning.
     formfield_overrides = {
+        # Treat scheme-less URLs (e.g. "github.com/me") as https. This matches
+        # the Django 6.0 default and silences Django 5.x's RemovedInDjango60Warning.
         models.URLField: {'assume_scheme': 'https'},
+        models.ImageField: {'widget': ImagePreviewWidget},
     }
-    
+
     fieldsets = (
-        ('Personal Information', {
-            'fields': ('full_name', 'profile_image', 'profile_image_alt_text')
+        ('Identity', {
+            'fields': ('full_name', ('profile_image', 'favicon'), 'profile_image_alt_text'),
+            'description': 'Your name and pictures, used across the site and in link previews.',
         }),
-        ('Email Addresses', {
-            'fields': ('display_email', 'contact_email')
+        ('Email', {
+            'fields': (('display_email', 'contact_email'),),
         }),
-        ('GitHub', {
-            'fields': ('github_username', 'github_url')
+        ('Profiles', {
+            'fields': (('github_username', 'github_url'), 'gitlab_url', ('x_username', 'x_url')),
+            'description': 'Leave GitLab or X blank to hide their icons.',
         }),
-        ('GitLab', {
-            'fields': ('gitlab_url',)
-        }),
-        ('X (Twitter)', {
-            'fields': ('x_username', 'x_url')
-        }),
-        ('Site Branding', {
-            'fields': ('favicon',)
-        }),
-        ('Copyright', {
-            'fields': ('copyright_text',)
-        }),
-        ('Navigation Settings', {
-            'fields': ('show_projects_link',)
+        ('Navigation & footer', {
+            'fields': ('show_projects_link', 'copyright_text'),
         }),
         ('Search engines', {
-            'fields': ('seo_title', 'meta_description')
+            'fields': ('seo_title', 'meta_description'),
+            'description': 'How the home page appears in search results. Both are optional.',
         }),
     )
-    
-    def has_add_permission(self, request):
-        """Only allow one instance"""
-        return not SiteConfiguration.objects.exists()
-    
-    def has_delete_permission(self, request, obj=None):
-        """Prevent deletion of the singleton instance"""
-        return False

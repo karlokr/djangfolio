@@ -8,8 +8,8 @@
     --pe-soft-bg: var(--darkened-bg);
     --pe-border: var(--hairline-color);
     --pe-muted: var(--body-quiet-color);
-    --pe-accent: var(--button-bg);
-    --pe-accent-hover: var(--button-hover-bg);
+    --pe-accent: var(--admin-accent, var(--button-bg));
+    --pe-accent-hover: var(--admin-accent-hover, var(--button-hover-bg));
     --pe-ok: #2f9e5b;
     --pe-font: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, Roboto, "Helvetica Neue", Arial, sans-serif;
     --pe-mono: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, Consolas, monospace;
@@ -68,7 +68,7 @@
     border: 1px solid var(--pe-border) !important;
     transition: background .15s, border-color .15s, color .15s;
 }
-.pe-btn-primary { background: var(--pe-accent) !important; color: var(--button-fg) !important; border-color: transparent !important; }
+.pe-btn-primary { background: var(--pe-accent) !important; color: var(--admin-accent-fg, var(--button-fg)) !important; border-color: transparent !important; }
 .pe-btn-primary:hover { background: var(--pe-accent-hover) !important; }
 .pe-btn-ghost { background: transparent !important; color: var(--body-fg) !important; }
 .pe-btn-ghost:hover { background: var(--pe-soft-bg) !important; }

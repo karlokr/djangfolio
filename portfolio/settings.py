@@ -57,7 +57,8 @@ SITE_URL = os.getenv('SITE_URL', '').rstrip('/')
 # Application definition
 
 INSTALLED_APPS = [
-    'django.contrib.admin',
+    # Django's admin, with grouped navigation and a dashboard (admin_site.py).
+    'portfolio.apps.PortfolioAdminConfig',
     'django.contrib.auth',
     'django.contrib.contenttypes',
     'django.contrib.sessions',
