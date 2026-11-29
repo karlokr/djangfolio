@@ -231,6 +231,49 @@ Access feature flags in the Site Configuration admin panel.
 - **`meta_description`** in Site Configuration is the home page's summary in search results (search engines show about 155 characters). Left blank, the start of the resume's about text is used.
 - Every page has Open Graph and Twitter tags for link previews; the profile image is the default picture, and posts and projects use their own.
 
+## Languages (i18n)
+
+The site's own text (navigation, headings, labels, buttons, messages, page
+titles, the scripts' messages) is marked for translation. Your content
+(posts, projects, resume, Site Configuration) is not; it shows as entered.
+
+English is the default and keeps the plain addresses (`/blog/`). Every other
+language is served under its code (`/fr/blog/`). Once there's more than one
+language, every page lists its translations for search engines (hreflang
+links), and the navbar shows a language menu.
+
+### Adding a language
+
+1. Add it to `LANGUAGES` in `portfolio/settings.py`:
+
+   ```python
+   LANGUAGES = [
+       ('en', 'English'),
+       ('fr', 'Français'),
+   ]
+   ```
+
+2. Collect the strings to translate (needs GNU gettext installed):
+
+   ```bash
+   python manage.py makemessages -l fr --ignore 'node_modules/*' --ignore '.venv/*'
+   python manage.py makemessages -d djangojs -l fr --ignore 'node_modules/*' --ignore '.venv/*' --ignore 'staticfiles/*'
+   ```
+
+   This writes `locale/fr/LC_MESSAGES/django.po` and `djangojs.po`.
+
+3. Translate the `msgstr` entries in both files (Poedit and similar editors
+   make this easier), then compile them to check:
+
+   ```bash
+   python manage.py compilemessages --ignore 'node_modules/*'
+   ```
+
+4. Commit the `.po` files. The Docker build compiles them.
+
+Rerun step 2 after changing any text in templates or code; it keeps existing
+translations and adds the new strings.
+
 ## Local Development (Without Docker)
 
 If you prefer to run the project without Docker:

@@ -1,4 +1,5 @@
 from django.shortcuts import render, get_object_or_404
+from django.utils.translation import gettext
 from django.urls import reverse
 from django.core.paginator import Paginator
 from django.db.models import Count, Q
@@ -66,9 +67,12 @@ def blog_list(request):
     
     name = SiteConfiguration.get_solo().full_name
     context = {
-        'page_title': seo.page_title('Blog', name),
+        'page_title': seo.page_title(gettext('Blog'), name),
         'page_description': seo.listing_description(
-            f'Articles by {name}', [c.name for c in categories if c.post_count]
+            gettext('Articles by %(name)s on %(items)s.'),
+            gettext('Articles by %(name)s.'),
+            [c.name for c in categories if c.post_count],
+            name=name,
         ),
         'page_obj': page_obj,
         'page_range': page_range,
@@ -110,8 +114,8 @@ def blog_detail(request, slug):
         'page_description': description,
         'structured_data': [
             seo.blog_posting(request, config, post, description),
-            seo.breadcrumbs(request, ('Home', reverse('home:home_page')),
-                            ('Blog', reverse('blog:blog_list')), (post.title, request.path)),
+            seo.breadcrumbs(request, (gettext('Home'), reverse('home:home_page')),
+                            (gettext('Blog'), reverse('blog:blog_list')), (post.title, request.path)),
         ],
         'post': post,
         'post_content_html': add_srcset_to_media_images(

@@ -5,6 +5,7 @@ from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
 from django.views.decorators.http import require_POST
 from django.conf import settings
+from django.utils.translation import gettext
 from home import seo, turnstile
 from home.security import client_ip, rate_limited
 from home.github import get_repos
@@ -58,6 +59,13 @@ def _contact_error(message, status=400):
     return JsonResponse({'status': 'error', 'message': message}, status=status)
 
 
+def _contact_thanks():
+    return JsonResponse({
+        'status': 'success',
+        'message': gettext('Thank you, your message has been received.'),
+    })
+
+
 @require_POST
 def send_contact_email(request):
     """Handle contact form submissions.
@@ -69,15 +77,12 @@ def send_contact_email(request):
         if request.POST.get(CONTACT_HONEYPOT_FIELD):
             # Pretend it worked so the bot has nothing to learn from.
             logger.info('Contact form honeypot triggered; message dropped')
-            return JsonResponse({
-                'status': 'success',
-                'message': 'Thank you, your message has been received.'
-            })
+            return _contact_thanks()
 
         if rate_limited(f'contact:{client_ip(request)}', CONTACT_RATE_LIMIT, CONTACT_RATE_WINDOW):
             logger.warning('Contact form rate limit hit')
             return _contact_error(
-                'Too many messages. Please try again later.', status=429
+                gettext('Too many messages. Please try again later.'), status=429
             )
 
         name = request.POST.get('name', '').strip()
@@ -87,26 +92,32 @@ def send_contact_email(request):
 
         # Validate required fields
         if not name:
-            return _contact_error('Name is required')
+            return _contact_error(gettext('Name is required'))
         if not email:
-            return _contact_error('Email is required')
+            return _contact_error(gettext('Email is required'))
         if not message:
-            return _contact_error('Message is required')
+            return _contact_error(gettext('Message is required'))
 
         values = {'name': name, 'email': email, 'subject': subject, 'message': message}
+        too_long = {
+            'name': gettext('Name is too long'),
+            'email': gettext('Email is too long'),
+            'subject': gettext('Subject is too long'),
+            'message': gettext('Message is too long'),
+        }
         for field, limit in CONTACT_MAX_LENGTHS.items():
             if len(values[field]) > limit:
-                return _contact_error(f'{field.capitalize()} is too long')
+                return _contact_error(too_long[field])
 
         try:
             validate_email(email)
         except ValidationError:
-            return _contact_error('Please enter a valid email address')
+            return _contact_error(gettext('Please enter a valid email address'))
 
         if turnstile.enabled() and not turnstile.verify(
             request.POST.get(turnstile.TOKEN_FIELD, ''), client_ip(request)
         ):
-            return _contact_error('Verification failed. Please try again.', status=403)
+            return _contact_error(gettext('Verification failed. Please try again.'), status=403)
 
         # Create email content
         email_subject = f"Portfolio Contact: {subject}" if subject else "Portfolio Contact Form"
@@ -141,16 +152,13 @@ Message:
             logger.exception("Full email error traceback:")
             raise
         
-        return JsonResponse({
-            'status': 'success',
-            'message': 'Thank you, your message has been received.'
-        })
-        
+        return _contact_thanks()
+
     except Exception as e:
         logger.error(f"Error in contact form handler: {str(e)}")
         return JsonResponse({
             'status': 'error',
-            'message': 'An error occurred while sending your message. Please try again later.'
+            'message': gettext('An error occurred while sending your message. Please try again later.')
         }, status=500)
 
 

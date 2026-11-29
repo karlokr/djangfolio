@@ -1,4 +1,4 @@
-{% load static %}
+{% load static i18n %}
 {% load image_tags %}
 {# htmx swaps only update the browser tab title if the response carries one. #}
 {% if request.htmx %}<title>{{ page_title }}</title>{% endif %}
@@ -7,9 +7,9 @@
 <div class="row mt-3">
     <div class="col-lg-8 mb-4">
         <div class="d-flex justify-content-between align-items-center mb-4">
-            <h1 class="mb-0">Blog</h1>
+            <h1 class="mb-0">{% translate 'Blog' %}</h1>
             {% if page_obj.has_other_pages %}
-            <nav aria-label="Blog pagination">
+            <nav aria-label="{% translate 'Blog pagination' %}">
                 <ul class="pagination mb-0">
                     {% if page_obj.number != 1 %}
                         <li class="page-item">
@@ -17,7 +17,7 @@
                                hx-get="{% url 'blog:blog_list' %}?page=1{% for c in selected_categories %}&category={{ c }}{% endfor %}{% for t in selected_tags %}&tag={{ t }}{% endfor %}" 
                                hx-target="#main-content"
                                hx-swap="innerHTML show:window:top"
-                               hx-push-url="true" title="First">&laquo;&laquo;</a>
+                               hx-push-url="true" title="{% translate 'First' %}">&laquo;&laquo;</a>
                         </li>
                     {% else %}
                         <li class="page-item disabled">
@@ -31,7 +31,7 @@
                                hx-get="{% url 'blog:blog_list' %}?page={{ page_obj.previous_page_number }}{% for c in selected_categories %}&category={{ c }}{% endfor %}{% for t in selected_tags %}&tag={{ t }}{% endfor %}" 
                                hx-target="#main-content"
                                hx-swap="innerHTML show:window:top"
-                               hx-push-url="true" title="Previous">&laquo;</a>
+                               hx-push-url="true" title="{% translate 'Previous' %}">&laquo;</a>
                         </li>
                     {% else %}
                         <li class="page-item disabled">
@@ -61,7 +61,7 @@
                                hx-get="{% url 'blog:blog_list' %}?page={{ page_obj.next_page_number }}{% for c in selected_categories %}&category={{ c }}{% endfor %}{% for t in selected_tags %}&tag={{ t }}{% endfor %}" 
                                hx-target="#main-content"
                                hx-swap="innerHTML show:window:top"
-                               hx-push-url="true" title="Next">&raquo;</a>
+                               hx-push-url="true" title="{% translate 'Next' %}">&raquo;</a>
                         </li>
                     {% else %}
                         <li class="page-item disabled">
@@ -75,7 +75,7 @@
                                hx-get="{% url 'blog:blog_list' %}?page={{ page_obj.paginator.num_pages }}{% for c in selected_categories %}&category={{ c }}{% endfor %}{% for t in selected_tags %}&tag={{ t }}{% endfor %}" 
                                hx-target="#main-content"
                                hx-swap="innerHTML show:window:top"
-                               hx-push-url="true" title="Last">&raquo;&raquo;</a>
+                               hx-push-url="true" title="{% translate 'Last' %}">&raquo;&raquo;</a>
                         </li>
                     {% else %}
                         <li class="page-item disabled">
@@ -94,11 +94,11 @@
                hx-target="#main-content"
                hx-swap="innerHTML"
                hx-push-url="true"
-               title="Clear all filters"><i class="fa-solid fa-xmark"></i></a>
+               title="{% translate 'Clear all filters' %}"><i class="fa-solid fa-xmark"></i></a>
             <div class="filter-content">
                 {% if selected_category_objects %}
                 <div class="filter-group d-flex mb-1">
-                    <strong class="filter-label">Categories:</strong>
+                    <strong class="filter-label">{% translate 'Categories:' %}</strong>
                     <div class="filter-badges">
                     {% for cat in selected_category_objects %}
                         {% with remove_url=cat.slug %}
@@ -108,7 +108,7 @@
                            hx-target="#main-content"
                            hx-swap="innerHTML"
                            hx-push-url="true"
-                           title="Remove {{ cat.name }}">{{ cat.name }} <i class="fa-solid fa-xmark ml-1"></i></a>
+                           title="{% blocktranslate with name=cat.name %}Remove {{ name }}{% endblocktranslate %}">{{ cat.name }} <i class="fa-solid fa-xmark ml-1"></i></a>
                         {% endwith %}
                     {% endfor %}
                     </div>
@@ -116,7 +116,7 @@
                 {% endif %}
                 {% if selected_tag_objects %}
                 <div class="filter-group d-flex">
-                    <strong class="filter-label">Tags:</strong>
+                    <strong class="filter-label">{% translate 'Tags:' %}</strong>
                     <div class="filter-badges">
                     {% for tag in selected_tag_objects %}
                         {% with remove_url=tag.slug %}
@@ -126,7 +126,7 @@
                            hx-target="#main-content"
                            hx-swap="innerHTML"
                            hx-push-url="true"
-                           title="Remove {{ tag.name }}">{{ tag.name }} <i class="fa-solid fa-xmark ml-1"></i></a>
+                           title="{% blocktranslate with name=tag.name %}Remove {{ name }}{% endblocktranslate %}">{{ tag.name }} <i class="fa-solid fa-xmark ml-1"></i></a>
                         {% endwith %}
                     {% endfor %}
                     </div>
@@ -149,7 +149,7 @@
                         <img src="{{ post.featured_image.url }}" srcset="{% image_srcset post.featured_image '360 480 720 960' %}" {% image_dims post.featured_image %} sizes="(min-width: 992px) 350px, (min-width: 768px) 50vw, 100vw" class="card-img-top" alt="{{ post.title }}">
                         {% else %}
                         <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 200px;">
-                            <span class="text-muted">No image</span>
+                            <span class="text-muted">{% translate 'No image' %}</span>
                         </div>
                         {% endif %}
                         <div class="card-body">
@@ -171,7 +171,7 @@
                             {% endif %}
                         </div>
                         <div class="card-footer bg-transparent border-0">
-                            <span class="btn btn-xs btn-blog-outline">Read More <i class="fa-solid fa-arrow-right"></i></span>
+                            <span class="btn btn-xs btn-blog-outline">{% translate 'Read More' %} <i class="fa-solid fa-arrow-right"></i></span>
                         </div>
                     </a>
                 </div>
@@ -179,7 +179,7 @@
             </div>
         {% else %}
             <div class="alert alert-info">
-                No blog posts available yet.
+                {% translate 'No blog posts available yet.' %}
             </div>
         {% endif %}
     </div>
@@ -190,7 +190,7 @@
             <!-- Categories -->
             <div class="card mb-4">
                 <div class="card-header">
-                    <h5 class="mb-0">Categories</h5>
+                    <h5 class="mb-0">{% translate 'Categories' %}</h5>
                 </div>
                 <div class="card-body p-0">
                     <div class="category-list">
@@ -207,7 +207,7 @@
                         </a>
                         {% endwith %}
                         {% empty %}
-                        <p class="text-muted mb-0 p-3">No categories yet.</p>
+                        <p class="text-muted mb-0 p-3">{% translate 'No categories yet.' %}</p>
                         {% endfor %}
                     </div>
                 </div>
@@ -216,7 +216,7 @@
             <!-- Tags -->
             <div class="card mb-4">
                 <div class="card-header">
-                    <h5 class="mb-0">Tags</h5>
+                    <h5 class="mb-0">{% translate 'Tags' %}</h5>
                 </div>
                 <div class="card-body p-0">
                     <div class="tag-cloud">
@@ -232,7 +232,7 @@
                         </a>
                         {% endwith %}
                         {% empty %}
-                        <p class="text-muted mb-0">No tags yet.</p>
+                        <p class="text-muted mb-0">{% translate 'No tags yet.' %}</p>
                         {% endfor %}
                     </div>
                 </div>
@@ -244,7 +244,7 @@
 <!-- Footer -->
 <footer class="blog-footer text-center py-4 mt-4">
     <div class="container">
-        <p class="text-muted mb-0">&copy; {% now "Y" %} {{ site_config.full_name }}. All rights reserved.</p>
+        <p class="text-muted mb-0">&copy; {% now "Y" %} {% blocktranslate with name=site_config.full_name %}{{ name }}. All rights reserved.{% endblocktranslate %}</p>
     </div>
 </footer>
 </div>

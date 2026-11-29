@@ -8,6 +8,7 @@ the meta description and seo/social_meta.html.
 from django.conf import settings
 
 from home.templatetags.custom_filters import seo_description
+from django.utils.translation import gettext
 
 SEPARATOR = ' | '
 
@@ -36,13 +37,25 @@ def home_description(config, resume):
     return seo_description(config.meta_description or about or config.full_name)
 
 
-def listing_description(intro, names, connector='on', limit=4):
-    """'<intro> <connector> A, B, C and D.' for a list page, naming up to ``limit`` items."""
+def join_names(names):
+    """'A, B and C', in the current language."""
+    if len(names) == 1:
+        return names[0]
+    return gettext('%(names)s and %(last)s') % {'names': ', '.join(names[:-1]), 'last': names[-1]}
+
+
+def listing_description(with_items, without_items, names, limit=4, **params):
+    """A list page's description, naming up to ``limit`` items.
+
+    ``with_items`` holds an ``%(items)s`` placeholder for the joined names
+    ('Articles by Jane on %(items)s.'); ``without_items`` is used when there
+    are none. Both are whole sentences, so translations can order them freely.
+    Other placeholders (``%(name)s``) are filled from ``params``.
+    """
     names = [name for name in names if name][:limit]
     if not names:
-        return seo_description(intro + '.')
-    joined = names[0] if len(names) == 1 else ', '.join(names[:-1]) + ' and ' + names[-1]
-    return seo_description(f'{intro} {connector} {joined}.')
+        return seo_description(without_items % params)
+    return seo_description(with_items % {**params, 'items': join_names(names)})
 
 
 # Structured data (JSON-LD, https://schema.org): views put a list of these

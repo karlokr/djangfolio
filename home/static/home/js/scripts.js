@@ -2,6 +2,11 @@ jQuery(function ($) {
 
     'use strict';
 
+    // Translated text from the page's JavaScript catalog (Django's
+    // JavaScriptCatalog, loaded by base_layout.html); the English text if
+    // the catalog didn't load.
+    var gettext = window.gettext || function (text) { return text; };
+
     // Safe text sanitization function using DOMPurify
     function sanitizeText(text) {
         // Use DOMPurify to remove all HTML tags and return only text
@@ -246,11 +251,11 @@ jQuery(function ($) {
                 (data.repos || []).forEach(function (repo) {
                     const name = repo.name || '';
                     const shownName = name.length > 25 ? name.substring(0, 20) + '...' : name;
-                    let description = repo.description || 'No description';
+                    let description = repo.description || gettext('No description');
                     if (description.length > 60) {
                         description = description.substring(0, 60) + ' [...]';
                     }
-                    const language = repo.language || 'Unknown';
+                    const language = repo.language || gettext('Unknown');
                     const color = languageColors[repo.language] || '#586069';
                     const repoPath = userPath + '/' + encodeURIComponent(name);
 
@@ -271,7 +276,7 @@ jQuery(function ($) {
                 });
                 if (html) {
                     html += '<div class="see-all col-md-12"><h3><a target="_blank" href="https://github.com/' +
-                        userPath + '?tab=repositories">See more...</a></h3></div>';
+                        userPath + '?tab=repositories">' + escapeHtml(gettext('See more...')) + '</a></h3></div>';
                 }
                 // Replace, not append: going Back restores a snapshot that
                 // already holds the list, and this script runs again.
@@ -394,14 +399,14 @@ jQuery(function ($) {
         });
         
         if (!isValid) {
-            var errorMsg = $('<div class="form-message error show">Please fill in all required fields.</div>');
+            var errorMsg = $('<div class="form-message error show"></div>').text(gettext('Please fill in all required fields.'));
             messageContainer.html(errorMsg);
             return;
         }
         
         var widget = turnstileWidget(form);
         if (widget !== null && !(widget && window.turnstile && window.turnstile.getResponse(widget))) {
-            var waitMsg = $('<div class="form-message error show">Please wait for the verification below the message box to finish, then send again.</div>');
+            var waitMsg = $('<div class="form-message error show"></div>').text(gettext('Please wait for the verification below the message box to finish, then send again.'));
             messageContainer.html(waitMsg);
             return;
         }
@@ -410,7 +415,7 @@ jQuery(function ($) {
         
         $.ajax({
                 type: "POST",
-                url: "/send-email/",
+                url: form.attr("action"),
                 data: fromData,
                 dataType: "json",
                 success: function(response) {
@@ -443,7 +448,7 @@ jQuery(function ($) {
                     }
                 },
                 error: function(xhr, status, error) {
-                    var errorMsg = "Sorry, there was an error sending your message.";
+                    var errorMsg = gettext("Sorry, there was an error sending your message.");
                     if (xhr.responseJSON && xhr.responseJSON.message) {
                         errorMsg = sanitizeText(xhr.responseJSON.message);
                     }
@@ -482,14 +487,14 @@ jQuery(function ($) {
         });
         
         if (!isValid) {
-            var errorMsg = $('<div class="form-message error show">Please fill in all required fields.</div>');
+            var errorMsg = $('<div class="form-message error show"></div>').text(gettext('Please fill in all required fields.'));
             messageContainer.html(errorMsg);
             return;
         }
         
         var widget = turnstileWidget(form);
         if (widget !== null && !(widget && window.turnstile && window.turnstile.getResponse(widget))) {
-            var waitMsg = $('<div class="form-message error show">Please wait for the verification below the message box to finish, then send again.</div>');
+            var waitMsg = $('<div class="form-message error show"></div>').text(gettext('Please wait for the verification below the message box to finish, then send again.'));
             messageContainer.html(waitMsg);
             return;
         }
@@ -498,7 +503,7 @@ jQuery(function ($) {
         
         $.ajax({
                 type: "POST",
-                url: "/send-email/",
+                url: form.attr("action"),
                 data: fromData,
                 dataType: "json",
                 success: function(response) {
@@ -531,7 +536,7 @@ jQuery(function ($) {
                     }
                 },
                 error: function(xhr, status, error) {
-                    var errorMsg = "Sorry, there was an error sending your message.";
+                    var errorMsg = gettext("Sorry, there was an error sending your message.");
                     if (xhr.responseJSON && xhr.responseJSON.message) {
                         errorMsg = sanitizeText(xhr.responseJSON.message);
                     }

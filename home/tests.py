@@ -440,9 +440,12 @@ class SeoTests(TestCase):
     def test_listing_description(self):
         from home import seo
 
-        self.assertEqual(seo.listing_description('Articles by Jane', ['A', 'B', 'C']),
+        with_items, without_items = 'Articles by %(name)s on %(items)s.', 'Articles by %(name)s.'
+        self.assertEqual(seo.listing_description(with_items, without_items, ['A', 'B', 'C'], name='Jane'),
                          'Articles by Jane on A, B and C.')
-        self.assertEqual(seo.listing_description('Articles by Jane', []), 'Articles by Jane.')
+        self.assertEqual(seo.listing_description(with_items, without_items, ['A'], name='Jane'),
+                         'Articles by Jane on A.')
+        self.assertEqual(seo.listing_description(with_items, without_items, [], name='Jane'), 'Articles by Jane.')
 
 
 class SeoDiscoveryTests(TestCase):
@@ -553,3 +556,49 @@ class SeoDiscoveryTests(TestCase):
                     icon = Image.open(BytesIO(response.content))
                     self.assertEqual(icon.size, (size, size))
             self.assertContains(self.client.get('/'), '<link rel="apple-touch-icon" href="/apple-touch-icon.png">')
+
+
+TWO_LANGUAGES = [('en', 'English'), ('fr', 'Français')]
+
+
+class LanguageTests(TestCase):
+    """English keeps the plain addresses; other languages get a prefix."""
+
+    def test_single_language_has_no_alternates_or_menu(self):
+        response = self.client.get('/blog/')
+        self.assertContains(response, '<html lang="en">')
+        self.assertNotContains(response, 'hreflang=')
+        self.assertNotContains(response, 'language-menu')
+
+    def test_scripts_get_a_catalog(self):
+        response = self.client.get('/jsi18n/')
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('gettext', response.content.decode())
+        self.assertContains(self.client.get('/'), 'src="/jsi18n/"')
+
+    @override_settings(LANGUAGES=TWO_LANGUAGES)
+    def test_prefixed_language(self):
+        response = self.client.get('/fr/blog/')
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, '<html lang="fr">')
+        # Links on the page stay in the page's language.
+        self.assertContains(response, 'href="/fr/blog/"')
+        self.assertContains(response, 'src="/fr/jsi18n/"')
+        # The plain address is still English.
+        self.assertContains(self.client.get('/blog/'), '<html lang="en">')
+
+    @override_settings(LANGUAGES=TWO_LANGUAGES)
+    def test_alternates_and_menu(self):
+        response = self.client.get('/blog/')
+        self.assertContains(response, '<link rel="alternate" hreflang="en" href="http://testserver/blog/">')
+        self.assertContains(response, '<link rel="alternate" hreflang="fr" href="http://testserver/fr/blog/">')
+        self.assertContains(response, '<link rel="alternate" hreflang="x-default" href="http://testserver/blog/">')
+        self.assertContains(response, 'class="navbar-nav language-menu"')
+        self.assertContains(response, 'hreflang="fr" lang="fr"')
+
+    @override_settings(LANGUAGES=TWO_LANGUAGES)
+    def test_contact_form_posts_in_page_language(self):
+        response = self.client.get('/fr/')
+        self.assertContains(response, 'action="/fr/send-email/"')
+        response = self.client.post('/fr/send-email/', {'name': '', 'email': 'a@b.co', 'message': 'hi'})
+        self.assertEqual(response.status_code, 400)
