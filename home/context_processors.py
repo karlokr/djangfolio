@@ -3,6 +3,8 @@ Context processors for the home app.
 Makes site configuration available to all templates.
 """
 from django.conf import settings
+from django.urls import translate_url
+from django.utils.translation import get_language
 from .models import SiteConfiguration
 from .seo import site_root as get_site_root
 
@@ -33,3 +35,18 @@ def site_config(request):
         # Empty when Turnstile is off; the contact forms then render without it.
         'turnstile_site_key': settings.TURNSTILE_SITE_KEY,
     }
+
+
+def languages(request):
+    """This page in each of the site's languages, for hreflang links and the
+    navbar's language menu. Empty while the site has only one language.
+    """
+    if len(settings.LANGUAGES) < 2:
+        return {'language_links': [], 'default_language': settings.LANGUAGE_CODE}
+    site_root = get_site_root(request)
+    current = get_language()
+    links = []
+    for code, name in settings.LANGUAGES:
+        url = translate_url(site_root + request.path, code)
+        links.append({'code': code, 'name': name, 'url': url, 'current': code == current})
+    return {'language_links': links, 'default_language': settings.LANGUAGE_CODE}

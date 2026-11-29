@@ -26,3 +26,6 @@ node_modules/
 *.swp
 *.swo
 *~
+
+# Compiled translations (the Docker build compiles them)
+*.mo

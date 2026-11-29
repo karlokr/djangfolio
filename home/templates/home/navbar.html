@@ -1,4 +1,4 @@
-{% load static %}
+{% load static i18n %}
 
 <nav style="border-bottom: 1px solid var(--color-border-primary);" class="navbar navbar-expand-lg navbar-light bg-light fixed-top">
   <a class="navbar-brand" href="{% url 'home:home_page' %}"
@@ -8,46 +8,56 @@
      hx-push-url="true">{{ site_config.full_name }}</a>
   
   <!-- Dark mode toggle - mobile -->
-  <button id="theme-toggle" class="btn btn-link d-lg-none" style="color: var(--color-text-black); padding: 0.5rem 1rem; margin-left: auto; margin-right: 0.5rem;" aria-label="Toggle dark mode">
+  <button id="theme-toggle" class="btn btn-link d-lg-none" style="color: var(--color-text-black); padding: 0.5rem 1rem; margin-left: auto; margin-right: 0.5rem;" aria-label="{% translate 'Toggle dark mode' %}">
     <i class="fa-solid fa-moon theme-icon-light" aria-hidden="true"></i><i class="fa-solid fa-sun theme-icon-dark" aria-hidden="true"></i>
   </button>
   
-  <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+  <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="{% translate 'Toggle navigation' %}">
     <span class="navbar-toggler-icon"></span>
   </button>
 
   <div class="collapse navbar-collapse" id="navbarSupportedContent">
     <ul class="navbar-nav mr-auto">
-      <li class="nav-item {% if active_page == 'home' %}active{% endif %}">
+      <li class="nav-item {% if active_page == 'home' %}active{% endif %}" data-section="home">
         <a class="nav-link" href="{% url 'home:home_page' %}"
            hx-get="{% url 'home:home_page' %}"
            hx-target="#main-content"
            hx-swap="innerHTML"
            hx-push-url="true"
-           data-toggle="collapse" data-target="#navbarSupportedContent.show">Home</a>
+           data-toggle="collapse" data-target="#navbarSupportedContent.show">{% translate 'Home' %}</a>
       </li>
-      <li class="nav-item {% if active_page == 'blog' %}active{% endif %}">
+      <li class="nav-item {% if active_page == 'blog' %}active{% endif %}" data-section="blog">
         <a class="nav-link" href="{% url 'blog:blog_list' %}"
            hx-get="{% url 'blog:blog_list' %}"
            hx-target="#main-content"
            hx-swap="innerHTML"
            hx-push-url="true"
-           data-toggle="collapse" data-target="#navbarSupportedContent.show">Blog</a>
+           data-toggle="collapse" data-target="#navbarSupportedContent.show">{% translate 'Blog' %}</a>
       </li>
       {% if site_config.show_projects_link %}
-      <li class="nav-item {% if active_page == 'projects' %}active{% endif %}">
+      <li class="nav-item {% if active_page == 'projects' %}active{% endif %}" data-section="projects">
         <a class="nav-link" href="{% url 'projects:projects_list' %}"
            hx-get="{% url 'projects:projects_list' %}"
            hx-target="#main-content"
            hx-swap="innerHTML"
            hx-push-url="true"
-           data-toggle="collapse" data-target="#navbarSupportedContent.show">Projects</a>
+           data-toggle="collapse" data-target="#navbarSupportedContent.show">{% translate 'Projects' %}</a>
       </li>
       {% endif %}
     </ul>
+    {% if language_links %}
+    {# The same page in another language: a full page load, since the navbar and scripts change language too. #}
+    <ul class="navbar-nav language-menu" aria-label="{% translate 'Language' %}">
+      {% for link in language_links %}
+      <li class="nav-item{% if link.current %} active{% endif %}">
+        <a class="nav-link" href="{{ link.url }}" hreflang="{{ link.code }}" lang="{{ link.code }}"{% if link.current %} aria-current="true"{% endif %} hx-boost="false">{{ link.code|upper }}</a>
+      </li>
+      {% endfor %}
+    </ul>
+    {% endif %}
     
     <!-- Dark mode toggle - desktop -->
-    <button id="theme-toggle-desktop" class="btn btn-link d-none d-lg-block" style="color: var(--color-text-black); padding: 0.5rem 1rem;" aria-label="Toggle dark mode">
+    <button id="theme-toggle-desktop" class="btn btn-link d-none d-lg-block" style="color: var(--color-text-black); padding: 0.5rem 1rem;" aria-label="{% translate 'Toggle dark mode' %}">
       <i class="fa-solid fa-moon theme-icon-light" aria-hidden="true"></i><i class="fa-solid fa-sun theme-icon-dark" aria-hidden="true"></i>
     </button>
   </div>

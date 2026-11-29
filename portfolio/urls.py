@@ -15,13 +15,16 @@ Including another URLconf
 """
 from functools import wraps
 
+from django.conf.urls.i18n import i18n_patterns
 from django.contrib import admin
 from django.contrib.sitemaps.views import sitemap
 from django.urls import include, path, re_path
 from django.conf import settings
 from django.core.exceptions import PermissionDenied
 from django.views.static import serve
+from django.views.decorators.cache import cache_page
 from django.views.decorators.http import require_safe
+from django.views.i18n import JavaScriptCatalog
 from markdownx.views import ImageUploadView, MarkdownifyView
 
 from home.sitemaps import SITEMAPS
@@ -62,9 +65,18 @@ urlpatterns = [
     path('markdownx/upload/', staff_only(ImageUploadView.as_view()), name='markdownx_upload'),
     path('markdownx/markdownify/', staff_only(MarkdownifyView.as_view()), name='markdownx_markdownify'),
     path('sitemap.xml', sitemap, {'sitemaps': SITEMAPS}, name='django.contrib.sitemaps.views.sitemap'),
-    path('blog/', include('blog.urls')),
-    path('projects/', include('projects.urls')),
-    path('', include('home.urls')),
     # Serve media files manually for production
     re_path(r'^media/(?P<path>.*)$', serve_media),
 ]
+
+# The pages people read, in every language in settings.LANGUAGES: English at
+# the plain addresses (/blog/), others under their code (/fr/blog/).
+urlpatterns += i18n_patterns(
+    # The scripts' strings for the page's language (gettext() in JavaScript).
+    # One address per language, so it can be cached.
+    path('jsi18n/', cache_page(60 * 60 * 24)(JavaScriptCatalog.as_view()), name='javascript-catalog'),
+    path('blog/', include('blog.urls')),
+    path('projects/', include('projects.urls')),
+    path('', include('home.urls')),
+    prefix_default_language=False,
+)

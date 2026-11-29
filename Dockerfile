@@ -28,6 +28,7 @@ RUN apt-get update \
         nodejs \
         npm \
         curl \
+        gettext \
     && rm -rf /var/lib/apt/lists/*
 
 # Copy package files and install npm dependencies
@@ -65,6 +66,9 @@ RUN mkdir -p /app/staticfiles \
 # settings.py refuses to start without SECRET_KEY when DEBUG is off, so give
 # this build-only step a throwaway key. The real key comes from the runtime env.
 RUN SECRET_KEY=collectstatic-build-only-not-secret python manage.py collectstatic --noinput --clear
+
+# Compile the translations (locale/<lang>/LC_MESSAGES/django.po -> .mo).
+RUN SECRET_KEY=compilemessages-build-only-not-secret python manage.py compilemessages --ignore 'node_modules/*'
 
 # NOTE: Running as root for now to avoid SQLite permission issues with mounted volumes
 # In production, consider using PostgreSQL and running as non-root user

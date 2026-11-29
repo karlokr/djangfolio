@@ -1,5 +1,6 @@
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils.translation import gettext
 from projects.models import Project
 from home import seo
 from home.models import SiteConfiguration
@@ -11,9 +12,12 @@ def projects_list(request):
     projects = Project.objects.all()
     name = SiteConfiguration.get_solo().full_name
     context = {
-        'page_title': seo.page_title('Projects', name),
+        'page_title': seo.page_title(gettext('Projects'), name),
         'page_description': seo.listing_description(
-            f'Projects by {name}', [p.title for p in projects], connector='including'
+            gettext('Projects by %(name)s including %(items)s.'),
+            gettext('Projects by %(name)s.'),
+            [p.title for p in projects],
+            name=name,
         ),
         'projects': projects,
         'active_page': 'projects',
@@ -25,9 +29,9 @@ def projects_list(request):
 def project_detail(request, slug):
     project = get_object_or_404(Project, slug=slug)
     config = SiteConfiguration.get_solo()
-    trail = [('Home', reverse('home:home_page'))]
+    trail = [(gettext('Home'), reverse('home:home_page'))]
     if config.show_projects_link:
-        trail.append(('Projects', reverse('projects:projects_list')))
+        trail.append((gettext('Projects'), reverse('projects:projects_list')))
     trail.append((project.title, request.path))
     context = {
         'page_title': seo.page_title(project.title, config.full_name),

@@ -1,4 +1,4 @@
-{% load static %}
+{% load static i18n %}
 {% load custom_filters %}
 {% load image_tags %}
 {# htmx swaps only update the browser tab title if the response carries one. #}
@@ -33,9 +33,9 @@
                             <ul class="nav navbar-nav " style="padding: 0;">
                                 {# Rendered already selected: adding the class by script after the page appears made the underline animate in. #}
                                 <li><a class="resume-button selected" style="padding-right: 40px; padding-left:40px"
-                                        href="#" role="button">Resume</a></li>
+                                        href="#" role="button">{% translate 'Resume' %}</a></li>
                                 <li><a class="projects-button" style="padding-left: 40px; padding-right:40px"
-                                        href="#" role="button">Portfolio</a></li>
+                                        href="#" role="button">{% translate 'Portfolio' %}</a></li>
                             </ul>
                         </div>
                     </nav>
@@ -47,16 +47,16 @@
                     </p>
                     <div style="display: flex; justify-content: space-between; align-items: center;">
                         <address style="margin: 0; line-height: normal;">
-                            <strong>Location</strong> {{ resume.location }}
+                            <strong>{% translate 'Location' %}</strong> {{ resume.location }}
                         </address>
                         <ul class="social-icon" style="margin: 0; padding: 0; display: flex; align-items: center; list-style: none;">
                             <li><a href="{{ site_config.github_url }}" aria-label="GitHub" data-tooltip="GitHub"><i class="fa-brands fa-github"
                                         aria-hidden="true"></i></a></li>
                             {% if site_config.gitlab_url %}<li><a href="{{ site_config.gitlab_url }}" aria-label="GitLab" data-tooltip="GitLab"><i class="fa-brands fa-gitlab"
                                         aria-hidden="true"></i></a></li>{% endif %}
-                            {% if site_config.x_url %}<li><a href="{{ site_config.x_url }}" aria-label="X (Twitter)" data-tooltip="X"><i class="fa-brands fa-x-twitter"
+                            {% if site_config.x_url %}<li><a href="{{ site_config.x_url }}" aria-label="{% translate 'X (Twitter)' %}" data-tooltip="X"><i class="fa-brands fa-x-twitter"
                                         aria-hidden="true"></i></a></li>{% endif %}
-                            <li><a href="mailto:{{ site_config.display_email }}" aria-label="Email" data-tooltip="Email"><i class="fa-solid fa-envelope"
+                            <li><a href="mailto:{{ site_config.display_email }}" aria-label="{% translate 'Email' %}" data-tooltip="{% translate 'Email' %}"><i class="fa-solid fa-envelope"
                                         aria-hidden="true"></i></a></li>
                         </ul>
                     </div>
@@ -73,7 +73,7 @@
                             <div class="row">
                                 <div class="col-md-12">
                                     <div class="section-title">
-                                        <h2>Expertise</h2>
+                                        <h2>{% translate 'Expertise' %}</h2>
                                     </div>
                                 </div>
                             </div>
@@ -103,7 +103,7 @@
                             <div class="row">
                                 <div class="col-md-12">
                                     <div class="section-title">
-                                        <h2>Technical Strengths</h2>
+                                        <h2>{% translate 'Technical Strengths' %}</h2>
                                     </div>
                                 </div>
 
@@ -127,7 +127,7 @@
                             <div class="row">
                                 <div class="col-md-12">
                                     <div class="section-title">
-                                        <h2>Education</h2>
+                                        <h2>{% translate 'Education' %}</h2>
                                     </div>
                                 </div>
                             </div>
@@ -150,7 +150,7 @@
                             <div class="row">
                                 <div class="col-md-12">
                                     <div class="section-title">
-                                        <h2>Work Experience</h2>
+                                        <h2>{% translate 'Work Experience' %}</h2>
                                     </div>
                                 </div>
                             </div>
@@ -181,7 +181,7 @@
                             <div class="row">
                                 <div class="col-md-12">
                                     <div class="section-title">
-                                        <h2>Academic Experience</h2>
+                                        <h2>{% translate 'Academic Experience' %}</h2>
                                     </div>
                                 </div>
                             </div>
@@ -211,7 +211,7 @@
                             <div class="row">
                                 <div class="col-md-12">
                                     <div class="section-title">
-                                        <h2>Projects</h2>
+                                        <h2>{% translate 'Projects' %}</h2>
                                     </div>
                                 </div>
                             </div>
@@ -240,7 +240,7 @@
                             <div class="row">
                                 <div class="col-md-12">
                                     <div class="section-title">
-                                        <h2>Volunteer Work</h2>
+                                        <h2>{% translate 'Volunteer Work' %}</h2>
                                     </div>
                                 </div>
                             </div>
@@ -270,7 +270,7 @@
                             <div class="row">
                                 <div class="col-md-12">
                                     <div class="section-title" style="margin-bottom: -30px">
-                                        <h2>Contact</h2>
+                                        <h2>{% translate 'Contact' %}</h2>
                                     </div>
 
                                     <div class="feedback-form">
@@ -278,34 +278,34 @@
                                             {% csrf_token %}
                                             {# Honeypot: hidden from people, filled in by bots (see send_contact_email). #}
                                             <div class="contact-hp" aria-hidden="true">
-                                                <label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+                                                <label>{% translate 'Website' %} <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
                                             </div>
                                             <div class="form-group">
-                                                <label for="InputName">Name</label>
+                                                <label for="InputName">{% translate 'Name' %}</label>
                                                 <input type="text" name="name" required="" class="form-control"
-                                                    id="InputName" placeholder="Full Name">
+                                                    id="InputName" placeholder="{% translate 'Full Name' %}">
                                             </div>
                                             <div class="form-group">
-                                                <label for="InputEmail">Email address</label>
+                                                <label for="InputEmail">{% translate 'Email address' %}</label>
                                                 <input type="email" name="email" required="" class="form-control"
-                                                    id="InputEmail" placeholder="Email">
+                                                    id="InputEmail" placeholder="{% translate 'Email' %}">
                                             </div>
                                             <div class="form-group">
-                                                <label for="InputSubject">Subject</label>
+                                                <label for="InputSubject">{% translate 'Subject' %}</label>
                                                 <input type="text" name="subject" required="" class="form-control"
-                                                    id="InputSubject" placeholder="Subject">
+                                                    id="InputSubject" placeholder="{% translate 'Subject' %}">
                                             </div>
                                             <div class="form-group">
-                                                <label for="message-text" class="control-label">Message</label>
+                                                <label for="message-text" class="control-label">{% translate 'Message' %}</label>
                                                 <textarea class="form-control" rows="4" required="" name="message"
-                                                    id="message-text" placeholder="Write message"></textarea>
+                                                    id="message-text" placeholder="{% translate 'Write message' %}"></textarea>
                                             </div>
 
                                             <div id="contactFormResumeMessage"></div>
 
                                             <div class="form-actions">
                                                 <button type="button" id="resume-mail-button"
-                                                    class="btn btn-blog-outline">Submit</button>
+                                                    class="btn btn-blog-outline">{% translate 'Submit' %}</button>
                                                 {% if turnstile_site_key %}<div class="turnstile-slot" data-sitekey="{{ turnstile_site_key }}"></div>{% endif %}
                                             </div>
                                         </form>
@@ -320,7 +320,7 @@
                             <div class="container-fluid">
                                 <div class="row">
                                     <div class="col-md-12">
-                                        <div class="copytext">&copy; {% now "Y" %} {{ site_config.full_name }}. All rights reserved.</div>
+                                        <div class="copytext">&copy; {% now "Y" %} {% blocktranslate with name=site_config.full_name %}{{ name }}. All rights reserved.{% endblocktranslate %}</div>
                                     </div>
                                 </div>
                             </div>
@@ -340,7 +340,7 @@
                             <div class="row">
                                 <div class="col-md-12">
                                     <div class="section-title">
-                                        <h2>GitHub Repos</h2>
+                                        <h2>{% translate 'GitHub Repos' %}</h2>
                                     </div>
                                 </div>
                             </div>
@@ -354,7 +354,7 @@
                             <div class="row">
                                 <div class="col-md-12">
                                     <div class="section-title">
-                                        <h2>Software Development</h2>
+                                        <h2>{% translate 'Software Development' %}</h2>
                                     </div>
                                 </div>
                             </div>
@@ -479,7 +479,7 @@
                                 <div class="project-info row">
                                 
                                     <div class="col-md-6" style="text-align: center">
-                                        <h2>Features:</h2>
+                                        <h2>{% translate 'Features:' %}</h2>
                                         <ul>
                                         {% for feature in project.projectfeature_set.all %}
                                             <li>{{feature.text}}</li>
@@ -489,7 +489,7 @@
                                 
                                     <div class="col-md-6" style="text-align: center">
                                         {% if project.projectspecialthanks_set.all|length > 0 %}
-                                        <h2>Special Thanks:</h2>
+                                        <h2>{% translate 'Special Thanks:' %}</h2>
                                         <ul>
                                             {% for person in project.projectspecialthanks_set.all %}
                                                 <li>{{person.text}}</li>
@@ -497,7 +497,7 @@
                                         </ul>
                                         {% endif %}
                                         {% if project.projectteammate_set.all|length > 0 %}
-                                        <h2>Teammates:</h2>
+                                        <h2>{% translate 'Teammates:' %}</h2>
                                         <ul>
                                             {% for person in project.projectteammate_set.all %}
                                                 <li>{{person.text}}</li>
@@ -507,7 +507,7 @@
                                         
                                     </div>
                                     <div class="col-md-12" style="text-align: center; margin-top: 15px">
-                                        <strong>Built with:</strong> {{project.technology}}
+                                        <strong>{% translate 'Built with:' %}</strong> {{project.technology}}
                                     </div>
 
                                     <div class="col-md-12" style="text-align:center;">
@@ -516,7 +516,7 @@
                                            hx-get="{% url 'projects:project_detail' project.slug %}"
                                            hx-target="#main-content"
                                            hx-swap="innerHTML"
-                                           hx-push-url="true">Read more...</a>
+                                           hx-push-url="true">{% translate 'Read more...' %}</a>
                                     </div>
                                 </div>
                             </div>
@@ -533,7 +533,7 @@
                             <div class="row">
                                 <div class="col-md-12">
                                     <div class="section-title">
-                                        <h2>Web Development</h2>
+                                        <h2>{% translate 'Web Development' %}</h2>
                                     </div>
                                 </div>
                             </div>
@@ -555,7 +555,7 @@
                                     <div class="portfolio-item">
                                         <div>
                                             <h3>{{project.title}}</h3>
-                                            <b>Built with: </b>{{project.technology}}<br>
+                                            <b>{% translate 'Built with:' %} </b>{{project.technology}}<br>
                                             {% with project.liveprojectlink_set.all|first as link %}
                                             <a href="{{link.exact_url}}"
                                                 target="_blank">{{link.text}}</a>
@@ -570,7 +570,7 @@
                                     <div class="portfolio-item left-item">
                                         <div>
                                             <h3>{{project.title}}</h3>
-                                            <b>Built with:</b> {{project.technology}}<br>
+                                            <b>{% translate 'Built with:' %}</b> {{project.technology}}<br>
                                             {% with project.liveprojectlink_set.all|first as link %}
                                             <a href="{{link.exact_url}}"
                                                 target="_blank">{{link.text}}</a>
@@ -599,7 +599,7 @@
                             <div class="row">
                                 <div class="col-md-12">
                                     <div class="section-title">
-                                        <h2>Math and Physics</h2>
+                                        <h2>{% translate 'Math and Physics' %}</h2>
                                     </div>
                                 </div>
                             </div>
@@ -656,7 +656,7 @@
                             <div class="row">
                                 <div class="col-md-12">
                                     <div class="section-title" style="margin-bottom: -30px">
-                                        <h2>Contact</h2>
+                                        <h2>{% translate 'Contact' %}</h2>
                                     </div>
 
                                     <div class="feedback-form">
@@ -664,34 +664,34 @@
                                             {% csrf_token %}
                                             {# Honeypot: hidden from people, filled in by bots (see send_contact_email). #}
                                             <div class="contact-hp" aria-hidden="true">
-                                                <label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+                                                <label>{% translate 'Website' %} <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
                                             </div>
                                             <div class="form-group">
-                                                <label for="InputName">Name</label>
+                                                <label for="InputName">{% translate 'Name' %}</label>
                                                 <input type="text" name="name" required="" class="form-control"
-                                                    id="InputName" placeholder="Full Name">
+                                                    id="InputName" placeholder="{% translate 'Full Name' %}">
                                             </div>
                                             <div class="form-group">
-                                                <label for="InputEmail">Email address</label>
+                                                <label for="InputEmail">{% translate 'Email address' %}</label>
                                                 <input type="email" name="email" required="" class="form-control"
-                                                    id="InputEmail" placeholder="Email">
+                                                    id="InputEmail" placeholder="{% translate 'Email' %}">
                                             </div>
                                             <div class="form-group">
-                                                <label for="InputSubject">Subject</label>
+                                                <label for="InputSubject">{% translate 'Subject' %}</label>
                                                 <input type="text" name="subject" required="" class="form-control"
-                                                    id="InputSubject" placeholder="Subject">
+                                                    id="InputSubject" placeholder="{% translate 'Subject' %}">
                                             </div>
                                             <div class="form-group">
-                                                <label for="message-text" class="control-label">Message</label>
+                                                <label for="message-text" class="control-label">{% translate 'Message' %}</label>
                                                 <textarea class="form-control" rows="4" required="" name="message"
-                                                    id="message-text" placeholder="Write message"></textarea>
+                                                    id="message-text" placeholder="{% translate 'Write message' %}"></textarea>
                                             </div>
 
                                             <div id="contactFormProjectsMessage"></div>
 
                                             <div class="form-actions">
                                                 <button type="button" class="btn btn-blog-outline"
-                                                    id="projects-mail-button">Submit</button>
+                                                    id="projects-mail-button">{% translate 'Submit' %}</button>
                                                 {% if turnstile_site_key %}<div class="turnstile-slot" data-sitekey="{{ turnstile_site_key }}"></div>{% endif %}
                                             </div>
                                         </form>
@@ -706,7 +706,7 @@
                             <div class="container-fluid">
                                 <div class="row">
                                     <div class="col-md-12">
-                                        <div class="copytext">&copy; {% now "Y" %} {{ site_config.full_name }}. All rights reserved.</div>
+                                        <div class="copytext">&copy; {% now "Y" %} {% blocktranslate with name=site_config.full_name %}{{ name }}. All rights reserved.{% endblocktranslate %}</div>
                                     </div>
                                 </div>
                             </div>
