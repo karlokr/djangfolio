@@ -23,11 +23,30 @@ class SingletonAdminMixin:
         return False
 
 
-def translation_pill(obj, fields, language='hr'):
-    """A list column: whether ``fields`` are all filled in ``language``."""
-    missing = [f for f in fields if not (getattr(obj, f'{f}_{language}', '') or '').strip()]
+class TranslationStatusMixin:
+    """For list pages with a ``translated`` column (translation_pill): the
+    column only shows while a language besides English is switched on."""
+
+    def get_list_display(self, request):
+        from home import languages
+        columns = list(super().get_list_display(request))
+        if 'translated' in columns and not languages.optional_enabled():
+            columns.remove('translated')
+        return columns
+
+
+def translation_pill(obj, fields):
+    """A list column: whether ``fields`` are filled in every language that's
+    switched on besides English."""
+    from home import languages
+    codes = languages.optional_enabled()
+    total = len(fields) * len(codes)
+    missing = sum(
+        1 for code in codes for f in fields
+        if not (getattr(obj, f'{f}_{code}', '') or '').strip()
+    )
     if not missing:
         return format_html('<span class="admin-pill admin-pill-ok">Translated</span>')
-    if len(missing) == len(fields):
+    if missing == total:
         return format_html('<span class="admin-pill admin-pill-warn">Missing</span>')
     return format_html('<span class="admin-pill admin-pill-warn">Partly</span>')

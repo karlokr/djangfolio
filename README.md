@@ -233,24 +233,44 @@ Access feature flags in the Site Configuration admin panel.
 
 ## Languages (i18n)
 
-The site's own text (navigation, headings, labels, buttons, messages, page
-titles, the scripts' messages) is marked for translation. Your content
-(posts, projects, resume, Site Configuration) is not; it shows as entered.
+The site can be shown in English and Croatian. English is the default and
+always on; other languages are switched on in the admin, under
+**Site Configuration > Languages**. Until one is, the site is English only.
 
-English is the default and keeps the plain addresses (`/blog/`). Every other
-language is served under its code (`/fr/blog/`). Once there's more than one
-language, every page lists its translations for search engines (hreflang
-links), and the navbar shows a language menu.
+A language that's on gets:
+
+- its own addresses under its code (`/hr/blog/`), with English keeping the
+  plain ones (`/blog/`);
+- a flag in the navbar's language switch, and hreflang links and sitemap
+  entries for search engines;
+- its fields in the admin: every translatable field (post titles and text,
+  projects, resume, Site Configuration) has one per language, with a bar to
+  edit one language or both side by side. A field left empty shows the
+  English text on the site.
+
+Switching a language off hides it again: its addresses redirect to English
+and its fields are hidden in the admin, but its translations are kept.
+
+The site's own text (navigation, headings, labels, buttons, messages, page
+titles, the scripts' messages) is translated with gettext, in `locale/`.
 
 ### Adding a language
 
-1. Add it to `LANGUAGES` in `portfolio/settings.py`:
+1. Add it to `LANGUAGES` in `portfolio/settings.py`, then create the
+   database columns for its content and, optionally, give it a flag
+   (`LANGUAGE_FLAGS` in `home/context_processors.py`, files in
+   `home/static/home/flags/`):
 
    ```python
    LANGUAGES = [
        ('en', 'English'),
+       ('hr', 'Hrvatski'),
        ('fr', 'Français'),
    ]
+   ```
+
+   ```bash
+   python manage.py makemigrations
    ```
 
 2. Collect the strings to translate (needs GNU gettext installed):
@@ -269,7 +289,10 @@ links), and the navbar shows a language menu.
    python manage.py compilemessages --ignore 'node_modules/*'
    ```
 
-4. Commit the `.po` files. The Docker build compiles them.
+4. Commit the `.po` files and the migrations. The Docker build compiles the
+   translations.
+
+5. Switch it on in the admin (Site Configuration > Languages).
 
 Rerun step 2 after changing any text in templates or code; it keeps existing
 translations and adds the new strings.

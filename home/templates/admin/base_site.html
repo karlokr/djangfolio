@@ -6,7 +6,10 @@
 
 {% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static 'home/admin/theme.css' %}">{% endblock %}
 
-{% block extrahead %}{{ block.super }}<script defer src="{% static 'home/admin/admin.js' %}"></script>{% endblock %}
+{% block extrahead %}{{ block.super }}
+{# The languages switched on (Site Configuration > Languages), for admin.js: it shows their fields and hides the others'. #}
+<meta name="admin-languages" content="{% for code, name in admin_languages %}{{ code }}:{{ name }}{% if not forloop.last %},{% endif %}{% endfor %}">
+<script defer src="{% static 'home/admin/admin.js' %}"></script>{% endblock %}
 
 {% block branding %}
 <div id="site-name"><a href="{% url 'admin:index' %}">

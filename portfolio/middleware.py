@@ -4,7 +4,9 @@ import secrets
 from urllib.parse import urlsplit
 
 from django.conf import settings
-from django.http import HttpResponsePermanentRedirect
+from django.http import HttpResponsePermanentRedirect, HttpResponseRedirect
+from django.urls import translate_url
+from django.utils.translation import get_language_from_path
 from django.utils.cache import add_never_cache_headers
 
 
@@ -26,6 +28,30 @@ class CanonicalHostMiddleware:
     def __call__(self, request):
         if self.host and request.get_host().lower() != self.host:
             return HttpResponsePermanentRedirect(self.origin + request.get_full_path())
+        return self.get_response(request)
+
+
+class EnabledLanguagesMiddleware:
+    """Send pages in a language that's switched off to their English address.
+
+    settings.LANGUAGES lists every language the site can show, and the URL
+    patterns answer for all of them (/hr/blog/). Which ones are on is chosen
+    in the admin (home/languages.py); a request for one that's off gets a
+    temporary redirect to the same page in English, so old links keep working
+    and the language can be switched back on later. Runs after
+    LocaleMiddleware.
+    """
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        language = get_language_from_path(request.path_info)
+        if language and language != settings.LANGUAGE_CODE:
+            from home import languages
+            from home.models import site_config_for
+            if language not in languages.enabled_codes(site_config_for(request)):
+                return HttpResponseRedirect(translate_url(request.get_full_path(), settings.LANGUAGE_CODE))
         return self.get_response(request)
 
 

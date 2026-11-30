@@ -4,6 +4,7 @@ import urllib.error
 import urllib.parse
 from unittest import mock
 
+from django.conf import settings
 from django.core import mail
 from django.core.cache import cache
 from django.test import TestCase, override_settings
@@ -479,6 +480,7 @@ class SeoDiscoveryTests(TestCase):
 
     @override_settings(SITE_URL='https://example.com', ALLOWED_HOSTS=HOSTS)
     def test_sitemap(self):
+        enable_languages('hr')
         config = SiteConfiguration.get_solo()
         config.show_projects_link = False
         config.save()
@@ -565,8 +567,18 @@ class SeoDiscoveryTests(TestCase):
 TWO_LANGUAGES = [('en', 'English'), ('fr', 'Français')]
 
 
+def enable_languages(*codes):
+    """Switch on languages besides English, as in Site Configuration."""
+    config = SiteConfiguration.get_solo()
+    config.extra_languages = list(codes)
+    config.save()
+
+
 class LanguageTests(TestCase):
     """English keeps the plain addresses; other languages get a prefix."""
+
+    def setUp(self):
+        enable_languages('hr', 'fr')
 
     @override_settings(LANGUAGES=[('en', 'English')])
     def test_single_language_has_no_alternates_or_menu(self):
@@ -575,7 +587,7 @@ class LanguageTests(TestCase):
         self.assertNotContains(response, 'hreflang=')
         self.assertNotContains(response, 'class="language-switch ')
 
-    def test_croatian_is_on(self):
+    def test_croatian_when_on(self):
         response = self.client.get('/hr/blog/')
         self.assertContains(response, '<html lang="hr">')
         self.assertContains(response, '>Početna<')
@@ -634,6 +646,59 @@ class LanguageTests(TestCase):
         self.assertContains(response, 'action="/fr/send-email/"')
         response = self.client.post('/fr/send-email/', {'name': '', 'email': 'a@b.co', 'message': 'hi'})
         self.assertEqual(response.status_code, 400)
+
+
+class EnabledLanguagesTests(TestCase):
+    """Only English is on until other languages are switched on in the admin."""
+
+    def test_only_english_by_default(self):
+        self.assertEqual(SiteConfiguration.get_solo().extra_languages, [])
+        response = self.client.get('/blog/')
+        self.assertNotContains(response, 'hreflang=')
+        self.assertNotContains(response, 'class="language-switch ')
+
+    def test_language_that_is_off_redirects_to_english(self):
+        response = self.client.get('/hr/blog/?page=2')
+        self.assertRedirects(response, '/blog/?page=2', fetch_redirect_response=False)
+        self.assertEqual(response.status_code, 302)  # temporary: it can come back
+        enable_languages('hr')
+        self.assertEqual(self.client.get('/hr/blog/').status_code, 200)
+
+    @override_settings(SITE_URL='https://example.com', ALLOWED_HOSTS=['example.com', 'testserver'])
+    def test_sitemap_lists_only_languages_that_are_on(self):
+        xml = self.client.get('/sitemap.xml', HTTP_HOST='example.com').content.decode()
+        self.assertNotIn('/hr/', xml)
+        enable_languages('hr')
+        xml = self.client.get('/sitemap.xml', HTTP_HOST='example.com').content.decode()
+        self.assertIn('<loc>https://example.com/hr/blog/</loc>', xml)
+
+    def test_switched_on_in_the_admin(self):
+        from django.contrib.auth.models import User
+        self.client.force_login(User.objects.create_superuser('admin', 'admin@example.com', 'pw'))
+        config = SiteConfiguration.get_solo()
+        url = f'/{settings.ADMIN_URL}home/siteconfiguration/{config.pk}/change/'
+        page = self.client.get(url)
+        self.assertContains(page, 'name="extra_languages" value="hr"')
+        self.assertContains(page, '<meta name="admin-languages" content="en:English">')
+        from django.forms.models import model_to_dict
+        data = {k: v for k, v in model_to_dict(config).items()
+                if v is not None and k not in ('profile_image', 'favicon')}
+        data['extra_languages'] = ['hr']
+        response = self.client.post(url, data)
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(SiteConfiguration.get_solo().extra_languages, ['hr'])
+        self.assertContains(self.client.get(url), '<meta name="admin-languages" content="en:English,hr:Hrvatski">')
+
+    def test_translation_column_only_while_a_language_is_on(self):
+        from django.contrib.auth.models import User
+        self.client.force_login(User.objects.create_superuser('admin', 'admin@example.com', 'pw'))
+        from blog.models import BlogPost
+        BlogPost.objects.create(title_en='A post', slug='a-post', excerpt_en='x', content_en='x')
+        url = f'/{settings.ADMIN_URL}blog/blogpost/'
+        self.assertContains(self.client.get(url), 'column-title')
+        self.assertNotContains(self.client.get(url), 'column-translated')
+        enable_languages('hr')
+        self.assertContains(self.client.get(url), 'column-translated')
 
 
 class HomePageQueryTests(TestCase):
