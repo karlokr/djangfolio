@@ -22,7 +22,12 @@ jQuery(function ($) {
         $('#profile-image').removeClass('loading');
         $('#content-loading').removeClass('loading');
         // The preloader is lifted by base_layout.html, on every page.
-        $('.resume-button').addClass('selected');
+        // Underline the view that's showing: the Resume, unless a language
+        // switch (base_layout.html) has just reopened the Portfolio. That
+        // runs first, so don't put the underline back on the Resume.
+        var portfolioShown = $('#projects').is(':visible') && !$('#resume').is(':visible');
+        $('.resume-button').toggleClass('selected', !portfolioShown);
+        $('.projects-button').toggleClass('selected', portfolioShown);
         // Only fetch GitHub repos on the home page
         if ($('#github-items').length) {
             ajaxGetRepos();
