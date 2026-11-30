@@ -7,11 +7,13 @@
      hx-swap="innerHTML"
      hx-push-url="true">{{ site_config.full_name }}</a>
   
+  {# Mobile: the flags, then the dark mode toggle, then the menu button. #}
+  {% include 'home/language_switch.html' with extra_class='d-flex d-lg-none language-switch-mobile' %}
+
   <!-- Dark mode toggle - mobile -->
-  <button id="theme-toggle" class="btn btn-link d-flex d-lg-none align-items-center" style="color: var(--color-text-black); padding: 0.5rem 0.75rem 0.5rem 0.5rem; margin-left: auto;" aria-label="{% translate 'Toggle dark mode' %}">
+  <button id="theme-toggle" class="btn btn-link d-flex d-lg-none align-items-center" style="color: var(--color-text-black); padding: 0.5rem 0.75rem;" aria-label="{% translate 'Toggle dark mode' %}">
     <i class="fa-solid fa-moon theme-icon-light" aria-hidden="true"></i><i class="fa-solid fa-sun theme-icon-dark" aria-hidden="true"></i>
   </button>
-  {% include 'home/language_switch.html' with extra_class='d-lg-none' %}
 
   <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="{% translate 'Toggle navigation' %}">
     <span class="navbar-toggler-icon"></span>

@@ -1565,9 +1565,9 @@ body.modal-open {
     display: none;
 }
 
-/* Dark mode toggle buttons (mobile and desktop). Their padding (in
-   navbar.html) leaves 16px on each side of the icon: to the last menu link's
-   text, and to the first flag (whose link adds 4px of its own). */
+/* Dark mode toggle buttons (mobile and desktop). On desktop their padding
+   (in navbar.html) leaves 16px on each side of the icon: to the last menu
+   link's text, and to the first flag (whose link adds 4px of its own). */
 #theme-toggle,
 #theme-toggle-desktop {
     outline: none !important;
@@ -1604,6 +1604,14 @@ body.modal-open {
        between the theme icon and the first flag. */
     gap: 0.25rem;
     margin-right: 0.5rem;
+}
+
+/* On mobile the flags come first, pushed right next to the toggle: 16px
+   from the last flag to the icon (4px link padding + 12px toggle padding),
+   and 12px from the icon to the menu button. */
+.language-switch-mobile {
+    margin-left: auto;
+    margin-right: 0;
 }
 
 .language-switch-link {
