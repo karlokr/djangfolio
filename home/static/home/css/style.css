@@ -1587,7 +1587,9 @@ body.modal-open {
 .language-switch {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    /* With the links' 4px padding, 12px between the flags, the same as
+       between the theme icon and the first flag. */
+    gap: 0.25rem;
     margin-right: 0.5rem;
 }
 
@@ -1608,9 +1610,9 @@ body.modal-open {
     width: 20px;
     height: 15px;
     border-radius: 2px;
-    /* A hairline edge, so the white parts of the flags don't melt into a
-       light navbar. */
-    box-shadow: 0 0 0 1px var(--color-border-primary);
+    /* A neutral hairline edge, so the white parts of the flags don't melt
+       into a light navbar. */
+    box-shadow: 0 0 0 1px rgba(127, 127, 127, 0.35);
 }
 
 .language-switch-link.is-current,
