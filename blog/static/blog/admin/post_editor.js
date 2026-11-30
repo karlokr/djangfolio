@@ -10,27 +10,13 @@
         else document.addEventListener('DOMContentLoaded', fn);
     }
 
-    ready(function () {
-        var root = document.getElementById('pe-editor');
-        if (!root) return;
-        var form = root.closest('form');
+    // Programmatic "input" events (to render a preview) aren't edits.
+    var refreshing = false;
+
+    function setupEditor(root, form) {
         var ta = root.querySelector('textarea.markdownx-editor');
         var preview = root.querySelector('.markdownx-preview');
         if (!ta || !preview) return;
-
-        // ---- Theme for code highlighting --------------------------------
-        function syncCodeTheme() {
-            var t = document.documentElement.getAttribute('data-theme');
-            var dark = t === 'dark' || ((!t || t === 'auto') &&
-                window.matchMedia('(prefers-color-scheme: dark)').matches);
-            var light = document.getElementById('pe-hljs-light');
-            var darkCss = document.getElementById('pe-hljs-dark');
-            if (light) light.disabled = dark;
-            if (darkCss) darkCss.disabled = !dark;
-        }
-        syncCodeTheme();
-        new MutationObserver(syncCodeTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', syncCodeTheme);
 
         // ---- Preview: highlight code and typeset math --------------------
         function enhancePreview() {
@@ -50,7 +36,6 @@
         // markdownx fires its events on the wrapper around the textarea.
         ta.parentNode.addEventListener('markdownx.update', enhancePreview);
         // Render the saved post right away rather than on first keystroke.
-        var refreshing = false;
         function refresh() {
             refreshing = true;
             ta.dispatchEvent(new Event('input', { bubbles: true }));
@@ -157,7 +142,7 @@
                 }
             },
             hr: function () { block('---', 3, 3); },
-            image: function () { document.getElementById('pe-image-input').click(); }
+            image: function () { root.querySelector('.pe-image-input').click(); }
         };
 
         root.querySelectorAll('[data-md]').forEach(function (btn) {
@@ -166,7 +151,7 @@
         });
 
         // ---- Image upload button (same endpoint markdownx uses for drops) --
-        var fileInput = document.getElementById('pe-image-input');
+        var fileInput = root.querySelector('.pe-image-input');
         fileInput.addEventListener('change', function () {
             var file = fileInput.files[0];
             if (!file) return;
@@ -223,6 +208,45 @@
             setFocus(!root.classList.contains('pe-focus'));
         });
 
+        // ---- Scroll the preview along with the editor (split view) ----------
+        var syncing = false;
+        function sync(from, to) {
+            if (syncing || root.dataset.mode !== 'split') return;
+            var max = from.scrollHeight - from.clientHeight;
+            if (max <= 0) return;
+            syncing = true;
+            to.scrollTop = (from.scrollTop / max) * (to.scrollHeight - to.clientHeight);
+            window.requestAnimationFrame(function () { syncing = false; });
+        }
+        ta.addEventListener('scroll', function () { sync(ta, preview); });
+        preview.addEventListener('scroll', function () { sync(preview, ta); });
+
+
+        root.peActions = actions;
+        root.peSetFocus = setFocus;
+    }
+
+    ready(function () {
+        var editors = document.querySelectorAll('.pe-editor');
+        if (!editors.length) return;
+        var form = editors[0].closest('form');
+
+        // ---- Theme for code highlighting --------------------------------
+        function syncCodeTheme() {
+            var t = document.documentElement.getAttribute('data-theme');
+            var dark = t === 'dark' || ((!t || t === 'auto') &&
+                window.matchMedia('(prefers-color-scheme: dark)').matches);
+            var light = document.getElementById('pe-hljs-light');
+            var darkCss = document.getElementById('pe-hljs-dark');
+            if (light) light.disabled = dark;
+            if (darkCss) darkCss.disabled = !dark;
+        }
+        syncCodeTheme();
+        new MutationObserver(syncCodeTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', syncCodeTheme);
+
+        editors.forEach(function (root) { setupEditor(root, form); });
+
         // ---- Keyboard shortcuts -------------------------------------------
         document.addEventListener('keydown', function (e) {
             var mod = e.ctrlKey || e.metaKey;
@@ -231,20 +255,21 @@
                 form.querySelector('button[name=_continue]').click();
                 return;
             }
-            if (e.key === 'Escape' && root.classList.contains('pe-focus')) {
-                setFocus(false);
+            if (e.key === 'Escape') {
+                var focused = document.querySelector('.pe-editor.pe-focus');
+                if (focused) focused.peSetFocus(false);
                 return;
             }
-            if (e.target !== ta || !mod || e.altKey) return;
+            var root = e.target.closest && e.target.closest('.pe-editor');
+            if (!root || !e.target.classList.contains('markdownx-editor') || !mod || e.altKey) return;
             var k = e.key.toLowerCase();
-            if (k === 'b') { e.preventDefault(); actions.bold(); }
-            else if (k === 'i') { e.preventDefault(); actions.italic(); }
-            else if (k === 'k') { e.preventDefault(); actions.link(); }
+            if (k === 'b') { e.preventDefault(); root.peActions.bold(); }
+            else if (k === 'i') { e.preventDefault(); root.peActions.italic(); }
+            else if (k === 'k') { e.preventDefault(); root.peActions.link(); }
         });
 
-        // ---- Title: grows with its text, Enter moves on to the excerpt -----
-        var title = form.querySelector('textarea.pe-title');
-        if (title) {
+        // ---- Titles: grow with their text, Enter moves on to the excerpt ---
+        form.querySelectorAll('textarea.pe-title').forEach(function (title) {
             var grow = function () { title.style.height = 'auto'; title.style.height = title.scrollHeight + 'px'; };
             title.addEventListener('input', function () {
                 if (/\n/.test(title.value)) title.value = title.value.replace(/\s*\n\s*/g, ' ');
@@ -253,23 +278,33 @@
             title.addEventListener('keydown', function (e) {
                 if (e.key === 'Enter') {
                     e.preventDefault();
-                    var next = form.querySelector('[name=excerpt]');
+                    var pane = title.closest('[data-lang]') || form;
+                    var next = pane.querySelector('[name^=excerpt]');
                     if (next) next.focus();
                 }
             });
             window.addEventListener('resize', grow);
+            document.addEventListener('admin:language', grow);
             grow();
-        }
+        });
 
-        // ---- Word count / reading time and the excerpt counter --------------
+        // ---- Word count / reading time of the language shown, and counters ---
         var stats = document.getElementById('pe-stats');
+        function visibleEditor() {
+            var shown = Array.prototype.filter.call(editors, function (r) { return r.offsetParent !== null; });
+            return shown[0] || editors[0];
+        }
         function updateStats() {
+            var ta = visibleEditor().querySelector('textarea.markdownx-editor');
             var text = ta.value.replace(/```[\s\S]*?```/g, ' ').replace(/[#*_>`~\[\]()!|-]/g, ' ');
             var words = (text.match(/\S+/g) || []).length;
             var minutes = Math.max(1, Math.round(words / 230));
-            stats.textContent = words.toLocaleString() + ' words · ' + minutes + ' min read';
+            stats.textContent = words.toLocaleString() + ' words \u00b7 ' + minutes + ' min read';
         }
-        ta.addEventListener('input', updateStats);
+        form.addEventListener('input', function (e) {
+            if (e.target.classList.contains('markdownx-editor')) updateStats();
+        });
+        document.addEventListener('admin:language', updateStats);
         updateStats();
 
         document.querySelectorAll('.pe-count').forEach(function (el) {
@@ -284,19 +319,6 @@
             input.addEventListener('input', update);
             update();
         });
-
-        // ---- Scroll the preview along with the editor (split view) ----------
-        var syncing = false;
-        function sync(from, to) {
-            if (syncing || root.dataset.mode !== 'split') return;
-            var max = from.scrollHeight - from.clientHeight;
-            if (max <= 0) return;
-            syncing = true;
-            to.scrollTop = (from.scrollTop / max) * (to.scrollHeight - to.clientHeight);
-            window.requestAnimationFrame(function () { syncing = false; });
-        }
-        ta.addEventListener('scroll', function () { sync(ta, preview); });
-        preview.addEventListener('scroll', function () { sync(preview, ta); });
 
         // ---- Featured image preview before upload ---------------------------
         var featured = form.querySelector('input[type=file][name=featured_image]');
@@ -314,12 +336,12 @@
         var dirty = false;
         var dirtyNote = document.getElementById('pe-dirty');
         form.addEventListener('input', function (e) {
-            if (e.target === fileInput || refreshing) return;
+            if (e.target.classList.contains('pe-image-input') || refreshing) return;
             dirty = true;
             dirtyNote.hidden = false;
         });
         form.addEventListener('change', function (e) {
-            if (e.target === fileInput) return;
+            if (e.target.classList.contains('pe-image-input')) return;
             dirty = true;
             dirtyNote.hidden = false;
         });

@@ -32,10 +32,10 @@
                 
                 <h1 class="mb-3">{{ post.title }}</h1>
                 <p class="text-muted">
-                    <i class="fa-regular fa-calendar"></i> {{ post.created_date|date:"F d, Y" }} | 
+                    <i class="fa-regular fa-calendar"></i> {{ post.created_date|date:_("F d, Y") }} | 
                     <i class="fa-regular fa-user"></i> {{ post.author }}
                     {% if post.updated_date != post.created_date %}
-                    | <i class="fa-regular fa-pen-to-square"></i> {% translate 'Updated:' %} {{ post.updated_date|date:"F d, Y" }}
+                    | <i class="fa-regular fa-pen-to-square"></i> {% translate 'Updated:' %} {{ post.updated_date|date:_("F d, Y") }}
                     {% endif %}
                 </p>
                 

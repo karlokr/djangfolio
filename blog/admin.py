@@ -2,13 +2,16 @@ from django import forms
 from django.contrib import admin
 from django.db.models import Count
 from django.utils.html import format_html
+from django.conf import settings
 from markdownx.admin import MarkdownxModelAdmin
+from modeltranslation.admin import TranslationAdmin
+from home.admin_mixins import translation_pill
 from .models import BlogPost, BlogCategory, BlogTag
 
 
 @admin.register(BlogPost)
-class BlogPostAdmin(MarkdownxModelAdmin):
-    list_display = ['thumbnail', 'title', 'status', 'created_date', 'category_list']
+class BlogPostAdmin(TranslationAdmin, MarkdownxModelAdmin):
+    list_display = ['thumbnail', 'title', 'status', 'translated', 'created_date', 'category_list']
     list_display_links = ['thumbnail', 'title']
     list_filter = ['published', 'categories']
     list_per_page = 50
@@ -52,34 +55,63 @@ class BlogPostAdmin(MarkdownxModelAdmin):
             return format_html('<span class="admin-pill admin-pill-ok">Published</span>')
         return format_html('<span class="admin-pill">Draft</span>')
 
+    @admin.display(description='Croatian')
+    def translated(self, obj):
+        return translation_pill(obj, ('title', 'excerpt', 'content'))
+
     @admin.display(description='Categories')
     def category_list(self, obj):
         return ', '.join(c.name for c in obj.categories.all())
 
+    def render_change_form(self, request, context, *args, **kwargs):
+        # The editor template lays out each language's fields together.
+        form = context['adminform'].form
+        context['pe_languages'] = [
+            {
+                'code': code, 'name': name,
+                'title': form[f'title_{code}'], 'excerpt': form[f'excerpt_{code}'],
+                'content': form[f'content_{code}'],
+                'caption': form[f'featured_image_caption_{code}'],
+            }
+            for code, name in settings.LANGUAGES
+            if f'title_{code}' in form.fields
+        ]
+        return super().render_change_form(request, context, *args, **kwargs)
+
     def get_form(self, request, obj=None, **kwargs):
         form = super().get_form(request, obj, **kwargs)
+        fields = form.base_fields
+        if 'slug' in fields:
+            fields['slug'].widget.attrs['placeholder'] = 'post-address'
+        # Each text field exists once per language (title_en, title_hr, ...);
+        # the Croatian ones show the English text as their placeholder
+        # (admin.js), so these only go on the English fields.
         placeholders = {
             'title': 'Post title',
-            'slug': 'post-address',
             'excerpt': 'One or two sentences that make people want to read it.',
             'content': 'Write your post in Markdown...',
             'featured_image_caption': 'Optional caption',
         }
-        for name, text in placeholders.items():
-            if name in form.base_fields:
-                form.base_fields[name].widget.attrs['placeholder'] = text
-        form.base_fields['excerpt'].widget.attrs['rows'] = 3
-        # A one-row textarea, so long titles wrap instead of scrolling sideways
-        # (the editor script grows it and keeps Enter from adding newlines).
-        title = form.base_fields['title']
-        title.widget = forms.Textarea(attrs={
-            'rows': 1, 'class': 'pe-title', 'maxlength': title.max_length,
-            'placeholder': 'Post title', 'autocomplete': 'off',
-        })
+        for code, _name in settings.LANGUAGES:
+            for name, text in placeholders.items():
+                field = fields.get(f'{name}_{code}')
+                if field and code == settings.MODELTRANSLATION_DEFAULT_LANGUAGE:
+                    field.widget.attrs['placeholder'] = text
+            if f'excerpt_{code}' in fields:
+                fields[f'excerpt_{code}'].widget.attrs['rows'] = 3
+            # A one-row textarea, so long titles wrap instead of scrolling
+            # sideways (the editor script grows it and keeps Enter from adding
+            # newlines). Keeps modeltranslation's classes.
+            title = fields.get(f'title_{code}')
+            if title:
+                attrs = dict(title.widget.attrs)
+                attrs.update({'rows': 1, 'maxlength': title.max_length, 'autocomplete': 'off'})
+                attrs['class'] = (attrs.get('class', '') + ' pe-title').strip()
+                title.widget = forms.Textarea(attrs=attrs)
         return form
 
 
-class TaxonomyAdmin(admin.ModelAdmin):
+class TaxonomyAdmin(TranslationAdmin):
     """Categories and tags: name, address and how many posts use each."""
     list_display = ['name', 'slug', 'post_count']
     prepopulated_fields = {'slug': ('name',)}

@@ -57,6 +57,9 @@ SITE_URL = os.getenv('SITE_URL', '').rstrip('/')
 # Application definition
 
 INSTALLED_APPS = [
+    # Translated content fields (title_en, title_hr, ...); must come before
+    # the admin. The fields are listed in each app's translation.py.
+    'modeltranslation',
     # Django's admin, with grouped navigation and a dashboard (admin_site.py).
     'portfolio.apps.PortfolioAdminConfig',
     'django.contrib.auth',
@@ -182,7 +185,13 @@ LANGUAGE_CODE = 'en'
 
 LANGUAGES = [
     ('en', 'English'),
+    ('hr', 'Hrvatski'),
 ]
+
+# Content (posts, projects, resume, ...) is stored per language. A field left
+# empty in a language shows the English text instead.
+MODELTRANSLATION_DEFAULT_LANGUAGE = 'en'
+MODELTRANSLATION_FALLBACK_LANGUAGES = ('en',)
 
 LOCALE_PATHS = [BASE_DIR / 'locale']
 
