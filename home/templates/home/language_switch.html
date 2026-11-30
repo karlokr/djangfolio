@@ -1,0 +1,11 @@
+{% load static i18n %}
+{% if language_links %}
+{# The same page in each language, as flags beside the dark mode toggle. A full page load (hx-boost off), since the navbar and scripts change language too. Rendered twice, like the toggle: outside the collapsed menu on mobile, at the end of the navbar on desktop. #}
+<nav class="language-switch {{ extra_class }}" aria-label="{% translate 'Language' %}">
+  {% for link in language_links %}
+  <a class="language-switch-link{% if link.current %} is-current{% endif %}" href="{{ link.url }}" hreflang="{{ link.code }}" lang="{{ link.code }}" title="{{ link.name }}"{% if link.current %} aria-current="true"{% endif %} hx-boost="false">
+    {% if link.flag %}<img src="{% static link.flag %}" alt="{{ link.name }}" width="20" height="15">{% else %}{{ link.code|upper }}{% endif %}
+  </a>
+  {% endfor %}
+</nav>
+{% endif %}

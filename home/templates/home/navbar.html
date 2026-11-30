@@ -11,7 +11,8 @@
   <button id="theme-toggle" class="btn btn-link d-lg-none" style="color: var(--color-text-black); padding: 0.5rem 1rem; margin-left: auto; margin-right: 0.5rem;" aria-label="{% translate 'Toggle dark mode' %}">
     <i class="fa-solid fa-moon theme-icon-light" aria-hidden="true"></i><i class="fa-solid fa-sun theme-icon-dark" aria-hidden="true"></i>
   </button>
-  
+  {% include 'home/language_switch.html' with extra_class='d-lg-none' %}
+
   <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="{% translate 'Toggle navigation' %}">
     <span class="navbar-toggler-icon"></span>
   </button>
@@ -45,20 +46,11 @@
       </li>
       {% endif %}
     </ul>
-    {% if language_links %}
-    {# The same page in another language: a full page load, since the navbar and scripts change language too. #}
-    <ul class="navbar-nav language-menu" aria-label="{% translate 'Language' %}">
-      {% for link in language_links %}
-      <li class="nav-item{% if link.current %} active{% endif %}">
-        <a class="nav-link" href="{{ link.url }}" hreflang="{{ link.code }}" lang="{{ link.code }}"{% if link.current %} aria-current="true"{% endif %} hx-boost="false">{{ link.code|upper }}</a>
-      </li>
-      {% endfor %}
-    </ul>
-    {% endif %}
     
     <!-- Dark mode toggle - desktop -->
     <button id="theme-toggle-desktop" class="btn btn-link d-none d-lg-block" style="color: var(--color-text-black); padding: 0.5rem 1rem;" aria-label="{% translate 'Toggle dark mode' %}">
       <i class="fa-solid fa-moon theme-icon-light" aria-hidden="true"></i><i class="fa-solid fa-sun theme-icon-dark" aria-hidden="true"></i>
     </button>
+    {% include 'home/language_switch.html' with extra_class='d-none d-lg-flex' %}
   </div>
 </nav>

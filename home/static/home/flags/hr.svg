@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480">
+  <!-- Croatia, simplified for icon sizes: the tricolour and the checkerboard shield, without the crown. -->
+  <path fill="#f00" d="M0 0h640v160H0z"/>
+  <path fill="#fff" d="M0 160h640v160H0z"/>
+  <path fill="#171796" d="M0 320h640v160H0z"/>
+  <clipPath id="s"><path d="M240 150h160v140q0 60-80 80-80-20-80-80z"/></clipPath>
+  <path fill="#fff" d="M240 150h160v140q0 60-80 80-80-20-80-80z"/>
+  <g fill="#f00" clip-path="url(#s)"><rect x="240" y="150" width="32" height="32"/><rect x="304" y="150" width="32" height="32"/><rect x="368" y="150" width="32" height="32"/><rect x="272" y="182" width="32" height="32"/><rect x="336" y="182" width="32" height="32"/><rect x="240" y="214" width="32" height="32"/><rect x="304" y="214" width="32" height="32"/><rect x="368" y="214" width="32" height="32"/><rect x="272" y="246" width="32" height="32"/><rect x="336" y="246" width="32" height="32"/><rect x="240" y="278" width="32" height="32"/><rect x="304" y="278" width="32" height="32"/><rect x="368" y="278" width="32" height="32"/><rect x="272" y="310" width="32" height="32"/><rect x="336" y="310" width="32" height="32"/><rect x="240" y="342" width="32" height="32"/><rect x="304" y="342" width="32" height="32"/><rect x="368" y="342" width="32" height="32"/></g>
+  <path fill="none" stroke="#f00" stroke-width="6" d="M240 150h160v140q0 60-80 80-80-20-80-80z"/>
+</svg>

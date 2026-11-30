@@ -1581,6 +1581,51 @@ body.modal-open {
     text-decoration: none !important;
 }
 
+/* Language switch: a flag per language beside the dark mode toggle. The
+   current language's flag is shown plainly; the others are faded until
+   hovered or focused. */
+.language-switch {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-right: 0.5rem;
+}
+
+.language-switch-link {
+    display: inline-flex;
+    padding: 0.25rem;
+    border-radius: 4px;
+    line-height: 1;
+    font-size: 0.8rem;
+    color: var(--color-text-black);
+    opacity: 0.45;
+    filter: grayscale(0.6);
+    transition: opacity 0.2s ease, filter 0.2s ease;
+}
+
+.language-switch-link img {
+    display: block;
+    width: 20px;
+    height: 15px;
+    border-radius: 2px;
+    /* A hairline edge, so the white parts of the flags don't melt into a
+       light navbar. */
+    box-shadow: 0 0 0 1px var(--color-border-primary);
+}
+
+.language-switch-link.is-current,
+.language-switch-link:hover,
+.language-switch-link:focus-visible {
+    opacity: 1;
+    filter: none;
+    text-decoration: none;
+}
+
+.language-switch-link:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 1px;
+}
+
 /* Submit button styling - yellow outline like Read More */
 .btn-blog-outline {
     color: var(--color-primary-text) !important;

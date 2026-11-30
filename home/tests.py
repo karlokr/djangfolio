@@ -573,7 +573,7 @@ class LanguageTests(TestCase):
         response = self.client.get('/blog/')
         self.assertContains(response, '<html lang="en">')
         self.assertNotContains(response, 'hreflang=')
-        self.assertNotContains(response, 'language-menu')
+        self.assertNotContains(response, 'language-switch')
 
     def test_croatian_is_on(self):
         response = self.client.get('/hr/blog/')
@@ -616,8 +616,17 @@ class LanguageTests(TestCase):
         self.assertContains(response, '<link rel="alternate" hreflang="en" href="http://testserver/blog/">')
         self.assertContains(response, '<link rel="alternate" hreflang="fr" href="http://testserver/fr/blog/">')
         self.assertContains(response, '<link rel="alternate" hreflang="x-default" href="http://testserver/blog/">')
-        self.assertContains(response, 'class="navbar-nav language-menu"')
+        self.assertContains(response, 'class="language-switch ')
         self.assertContains(response, 'hreflang="fr" lang="fr"')
+        # French has no flag, so it shows its code.
+        self.assertRegex(response.content.decode(), r'hreflang="fr"[^>]*>\s*FR\s*</a>')
+
+    def test_switch_shows_flags(self):
+        response = self.client.get('/hr/')
+        html = response.content.decode()
+        self.assertRegex(html, r'src="/static/home/flags/ca\.(\w+\.)?svg" alt="English"')
+        self.assertRegex(html, r'src="/static/home/flags/hr\.(\w+\.)?svg" alt="Hrvatski"')
+        self.assertContains(response, 'hreflang="hr" lang="hr" title="Hrvatski" aria-current="true"')
 
     @override_settings(LANGUAGES=TWO_LANGUAGES)
     def test_contact_form_posts_in_page_language(self):

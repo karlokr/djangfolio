@@ -37,6 +37,11 @@ def site_config(request):
     }
 
 
+# The flag shown for each language in the navbar's language switch (files in
+# home/static/home/flags/). A language without one shows its code instead.
+LANGUAGE_FLAGS = {'en': 'ca', 'hr': 'hr'}
+
+
 def languages(request):
     """This page in each of the site's languages, for hreflang links and the
     navbar's language menu. Empty while the site has only one language.
@@ -48,5 +53,9 @@ def languages(request):
     links = []
     for code, name in settings.LANGUAGES:
         url = translate_url(site_root + request.path, code)
-        links.append({'code': code, 'name': name, 'url': url, 'current': code == current})
+        flag = LANGUAGE_FLAGS.get(code)
+        links.append({
+            'code': code, 'name': name, 'url': url, 'current': code == current,
+            'flag': f'home/flags/{flag}.svg' if flag else '',
+        })
     return {'language_links': links, 'default_language': settings.LANGUAGE_CODE}
