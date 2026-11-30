@@ -1,6 +1,6 @@
 # Use Python 3.12 slim image as base, pinned by digest so every build uses the
 # exact same image. Dependabot (docker ecosystem) proposes digest updates.
-FROM python:3.12-slim@sha256:a6e34c598f2467ed0e9a8d349809fcd8b5c603269512df273a0bb1784edc11b1
+FROM python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
 
 # Set environment variables
 ENV PYTHONDONTWRITEBYTECODE=1 \
