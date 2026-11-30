@@ -67,6 +67,37 @@
         })();
     </script>
     
+    {# Switching language (the flags in the navbar) is a full page load, since the navbar, scripts and content all change. The flag link leaves a note for the next page (the click handler below); here, before the first paint, that page picks it up: no preloader, the same Resume/Portfolio view, and, where the browser can, a crossfade from the old page instead of a blank one. #}
+    <script nonce="{{ request.csp_nonce }}">
+        (function() {
+            var note = null;
+            try {
+                note = JSON.parse(sessionStorage.getItem('language-switch') || 'null');
+                sessionStorage.removeItem('language-switch');
+            } catch (e) {}
+            // Only for the page the flag linked to, reached straight away.
+            if (note && note.path === location.pathname && Date.now() - note.at < 15000) {
+                window.languageSwitch = note;
+                document.documentElement.classList.add('language-switch-load');
+                if (note.view === 'projects') {
+                    document.documentElement.classList.add('language-switch-portfolio');
+                }
+            }
+            // The crossfade (@view-transition in style.css) is for language
+            // switches only; every other full page load skips it.
+            window.addEventListener('pageswap', function(event) {
+                if (event.viewTransition && !window.languageSwitching) {
+                    event.viewTransition.skipTransition();
+                }
+            });
+            window.addEventListener('pagereveal', function(event) {
+                if (event.viewTransition && !window.languageSwitch) {
+                    event.viewTransition.skipTransition();
+                }
+            });
+        })();
+    </script>
+
     {# All scripts are deferred: they download in parallel and run after the page is parsed, in this order, so they no longer block the first paint. #}
     {# Translated strings for the scripts (gettext() in JavaScript). #}
     <script defer src="{% url 'javascript-catalog' %}"></script>
@@ -266,6 +297,14 @@
     // Hide preloader and loading classes on initial page load
     // Deferred scripts (jQuery etc.) have run by DOMContentLoaded.
     listenOnce(document, 'DOMContentLoaded', function() {
+        // Arriving from a language switch (see the script in <head>): no
+        // preloader, the view and scroll position the visitor left.
+        if (window.languageSwitch) {
+            arriveFromLanguageSwitch(window.languageSwitch);
+            assignBlogImageModals();
+            return;
+        }
+
         // Returning to a project in the Portfolio (see home/index.html):
         // skip the load animation entirely.
         if (document.documentElement.classList.contains('portfolio-jump')) {
@@ -282,6 +321,59 @@
         assignBlogImageModals();
     });
     
+    // The language flags: note where the visitor is, for the next page.
+    listenOnce(document, 'click', function(event) {
+        const link = event.target.closest && event.target.closest('a.language-switch-link');
+        if (!link || link.classList.contains('is-current') || event.ctrlKey || event.metaKey || event.shiftKey || event.button !== 0) {
+            return;
+        }
+        const projects = document.getElementById('projects');
+        const note = {
+            path: new URL(link.href).pathname,
+            at: Date.now(),
+            scrollY: window.scrollY,
+            view: projects && projects.offsetParent !== null ? 'projects' : null,
+        };
+        try {
+            sessionStorage.setItem('language-switch', JSON.stringify(note));
+        } catch (e) {
+            return;
+        }
+        window.languageSwitching = true;
+    });
+
+    function arriveFromLanguageSwitch(note) {
+        $('#preloader').stop(true, true).hide();
+        $('#right-container, #profile-image, #content-loading').removeClass('loading');
+        if (note.view === 'projects' && $('#projects').length) {
+            // Same view as before, without the Resume-to-Portfolio fade.
+            $('#resume').stop(true, true).hide();
+            $('#projects').stop(true, true).show();
+            $('.resume-button').removeClass('selected');
+            $('.projects-button').addClass('selected');
+        }
+        document.documentElement.classList.remove('language-switch-load', 'language-switch-portfolio');
+
+        // Back to the same place on the page. The translated page can be a
+        // little longer or shorter, and images above may still be loading:
+        // scroll again once they have, unless the visitor has scrolled.
+        const target = Math.min(note.scrollY || 0, document.documentElement.scrollHeight - window.innerHeight);
+        window.scrollTo(0, target);
+        let moved = false;
+        const events = 'wheel touchstart keydown mousedown';
+        function release() {
+            moved = true;
+            $(window).off(events, release);
+        }
+        $(window).on(events, release);
+        $(window).one('load', function() {
+            if (!moved) {
+                window.scrollTo(0, Math.min(note.scrollY || 0, document.documentElement.scrollHeight - window.innerHeight));
+            }
+            release();
+        });
+    }
+
     // Render KaTeX math in a blog post. The server (blog/math_markdown.py)
     // turns every math span, $…$ and $$…$$ included, into \(…\) or \[…\],
     // so those are the only delimiters: a $ left in the page is a literal

@@ -1131,6 +1131,26 @@ button:focus,
     z-index: 9999;
 }
 
+/* Switching language (base_layout.html): the new page shows without the
+   preloader, in the view the visitor left, and crossfades from the old one
+   where the browser supports cross-document view transitions. Other page
+   loads skip the transition (base_layout.html). */
+@view-transition {
+    navigation: auto;
+}
+
+html.language-switch-load #preloader {
+    display: none !important;
+}
+
+html.language-switch-portfolio #resume {
+    display: none !important;
+}
+
+html.language-switch-portfolio #projects {
+    display: block !important;
+}
+
 /* Always reserve the scrollbar's space so the layout never shifts sideways
    when a page gains or loses a scrollbar (page loads, short pages). */
 html {
