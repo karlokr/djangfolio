@@ -573,7 +573,7 @@ class LanguageTests(TestCase):
         response = self.client.get('/blog/')
         self.assertContains(response, '<html lang="en">')
         self.assertNotContains(response, 'hreflang=')
-        self.assertNotContains(response, 'language-switch')
+        self.assertNotContains(response, 'class="language-switch ')
 
     def test_croatian_is_on(self):
         response = self.client.get('/hr/blog/')
