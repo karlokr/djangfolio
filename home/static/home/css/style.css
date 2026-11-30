@@ -1565,8 +1565,11 @@ body.modal-open {
     display: none;
 }
 
-/* Dark mode toggle button */
-#theme-toggle {
+/* Dark mode toggle buttons (mobile and desktop). Their padding (in
+   navbar.html) leaves 16px on each side of the icon: to the last menu link's
+   text, and to the first flag (whose link adds 4px of its own). */
+#theme-toggle,
+#theme-toggle-desktop {
     outline: none !important;
     box-shadow: none !important;
     border: none !important;
@@ -1574,11 +1577,21 @@ body.modal-open {
 
 #theme-toggle:focus,
 #theme-toggle:active,
-#theme-toggle:hover {
+#theme-toggle:hover,
+#theme-toggle-desktop:focus,
+#theme-toggle-desktop:active,
+#theme-toggle-desktop:hover {
     outline: none !important;
     box-shadow: none !important;
     border: none !important;
     text-decoration: none !important;
+}
+
+/* Keyboard focus still shows, as on the flags beside it. */
+#theme-toggle:focus-visible,
+#theme-toggle-desktop:focus-visible {
+    outline: 2px solid var(--color-primary) !important;
+    outline-offset: -2px;
 }
 
 /* Language switch: a flag per language beside the dark mode toggle. The

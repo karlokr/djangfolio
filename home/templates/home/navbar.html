@@ -8,7 +8,7 @@
      hx-push-url="true">{{ site_config.full_name }}</a>
   
   <!-- Dark mode toggle - mobile -->
-  <button id="theme-toggle" class="btn btn-link d-flex d-lg-none align-items-center" style="color: var(--color-text-black); padding: 0.5rem 0.5rem 0.5rem 1rem; margin-left: auto;" aria-label="{% translate 'Toggle dark mode' %}">
+  <button id="theme-toggle" class="btn btn-link d-flex d-lg-none align-items-center" style="color: var(--color-text-black); padding: 0.5rem 0.75rem 0.5rem 0.5rem; margin-left: auto;" aria-label="{% translate 'Toggle dark mode' %}">
     <i class="fa-solid fa-moon theme-icon-light" aria-hidden="true"></i><i class="fa-solid fa-sun theme-icon-dark" aria-hidden="true"></i>
   </button>
   {% include 'home/language_switch.html' with extra_class='d-lg-none' %}
@@ -48,7 +48,7 @@
     </ul>
     
     <!-- Dark mode toggle - desktop -->
-    <button id="theme-toggle-desktop" class="btn btn-link d-none d-lg-flex align-items-center" style="color: var(--color-text-black); padding: 0.5rem 0.5rem 0.5rem 1rem;" aria-label="{% translate 'Toggle dark mode' %}">
+    <button id="theme-toggle-desktop" class="btn btn-link d-none d-lg-flex align-items-center" style="color: var(--color-text-black); padding: 0.5rem 0.75rem 0.5rem 0.5rem;" aria-label="{% translate 'Toggle dark mode' %}">
       <i class="fa-solid fa-moon theme-icon-light" aria-hidden="true"></i><i class="fa-solid fa-sun theme-icon-dark" aria-hidden="true"></i>
     </button>
     {% include 'home/language_switch.html' with extra_class='d-none d-lg-flex' %}
