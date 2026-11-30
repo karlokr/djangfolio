@@ -4,7 +4,8 @@ Registered as the default admin site (see ``portfolio.apps``), so
 ``@admin.register`` and ``admin.site`` keep working everywhere.
 """
 from django.contrib import admin
-from django.urls import NoReverseMatch, reverse
+from django.shortcuts import redirect
+from django.urls import NoReverseMatch, path, reverse
 from django.utils.text import slugify
 
 # Sidebar and dashboard sections, in order: (title, [(app_label, model_name,
@@ -35,6 +36,8 @@ NAV = [
     ('Accounts & security', [
         ('auth', 'user', 'Users'),
         ('auth', 'group', 'Groups'),
+        ('otp_totp', 'totpdevice', 'Authenticator apps'),
+        ('otp_static', 'staticdevice', 'Backup codes'),
         ('axes', 'accessattempt', 'Login attempts'),
         ('axes', 'accessfailurelog', 'Login failures'),
         ('axes', 'accesslog', 'Login log'),
@@ -46,6 +49,29 @@ class PortfolioAdminSite(admin.AdminSite):
     site_header = 'Site admin'
     site_title = 'Site admin'
     index_title = 'Dashboard'
+
+    # ---- Two-factor sign-in (portfolio/two_factor.py) ----------------------
+
+    def has_permission(self, request):
+        """Staff who have also entered a code from their authenticator app."""
+        from portfolio.two_factor import is_verified
+        return super().has_permission(request) and is_verified(request.user)
+
+    def login(self, request, extra_context=None):
+        """The password step; signed in with a password already, the code step."""
+        from portfolio.two_factor import _with_next, needs_second_step
+        if request.method == 'GET' and needs_second_step(request):
+            return redirect(_with_next(reverse(f'{self.name}:two_factor'), request))
+        return super().login(request, extra_context)
+
+    def get_urls(self):
+        from portfolio import two_factor
+        urls = [
+            path('two-factor/', lambda r: two_factor.verify(r, self), name='two_factor'),
+            path('two-factor/setup/', lambda r: two_factor.setup(r, self), name='two_factor_setup'),
+            path('two-factor/sign-out/', lambda r: two_factor.cancel(r, self), name='two_factor_cancel'),
+        ]
+        return urls + super().get_urls()
 
     def each_context(self, request):
         context = super().each_context(request)

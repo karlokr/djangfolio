@@ -1,3 +1,4 @@
+from portfolio.testing import login_to_admin
 from django.test import TestCase
 from resume.models import Resume, Skill, WorkExperience
 
@@ -10,7 +11,7 @@ class AdminPagesTests(TestCase):
     def setUp(self):
         from django.contrib.auth import get_user_model
         self.user = get_user_model().objects.create_superuser('boss', 'b@example.com', 'pw')
-        self.client.force_login(self.user)
+        login_to_admin(self.client, self.user)
         self.resume = Resume.objects.create(name='Jane', headline='Dev', location='Here', about_text='Hi')
 
     def test_dashboard_and_every_list_and_add_page(self):

@@ -76,6 +76,11 @@ INSTALLED_APPS = [
     'blog',
     'django_htmx',
     'axes',
+    # Two-factor sign-in for the admin (portfolio/two_factor.py): codes from
+    # an authenticator app, plus single-use backup codes.
+    'django_otp',
+    'django_otp.plugins.otp_totp',
+    'django_otp.plugins.otp_static',
 ]
 
 MIDDLEWARE = [
@@ -97,6 +102,8 @@ MIDDLEWARE.extend([
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
+    # request.user.is_verified(): whether this session entered a 2FA code.
+    'django_otp.middleware.OTPMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     'django_htmx.middleware.HtmxMiddleware',
@@ -413,6 +420,25 @@ AXES_LOCKOUT_PARAMETERS = ['ip_address']
 AXES_RESET_ON_SUCCESS = True
 # Behind Cloudflare and Traefik, REMOTE_ADDR is the proxy, not the visitor.
 AXES_CLIENT_IP_CALLABLE = 'home.security.client_ip'
+# Keep a lasting record of failed logins (admin: Login failures). Login
+# attempts only hold the last hour's failures per address (they expire after
+# AXES_COOLOFF_TIME and are cleared by a successful login); without this,
+# failures left no trace afterwards. Wrong 2FA codes count as failures too.
+AXES_ENABLE_ACCESS_FAILURE_LOG = True
+
+
+def _authenticator_issuer(device):
+    """The name authenticator apps show for this site's admin codes."""
+    try:
+        from home.models import SiteConfiguration
+        name = SiteConfiguration.get_solo().full_name
+    except Exception:
+        name = ''
+    return f'{name} admin' if name else 'Site admin'
+
+
+# Two-factor sign-in (django-otp; see portfolio/two_factor.py).
+OTP_TOTP_ISSUER = _authenticator_issuer
 
 # A file-based cache shared by all gunicorn workers in the container, used by
 # the contact form's rate limit.

@@ -1,5 +1,6 @@
 from pathlib import Path
 
+from portfolio.testing import login_to_admin
 from django.conf import settings
 from django.test import SimpleTestCase, TestCase
 
@@ -118,7 +119,7 @@ class PostEditorAdminTests(TestCase):
     def setUp(self):
         from django.contrib.auth import get_user_model
         user = get_user_model().objects.create_superuser('editor', 'e@example.com', 'pw')
-        self.client.force_login(user)
+        login_to_admin(self.client, user)
 
     def test_add_page_renders_editor(self):
         response = self.client.get('/admin/blog/blogpost/add/')

@@ -1,0 +1,11 @@
+{% extends "admin/two_factor/base.html" %}
+{% block two_factor %}
+<h1 class="two-factor-title">Save your backup codes</h1>
+<p class="two-factor-lead">Two-factor sign-in is on. If you lose your phone, sign in with one of these codes instead of an app code. Each works once. Keep them somewhere safe, like your password manager: <strong>they won't be shown again.</strong></p>
+<ul class="two-factor-codes">
+  {% for code in codes %}<li><code>{{ code }}</code></li>{% endfor %}
+</ul>
+<div class="submit-row">
+  <a class="button two-factor-continue" href="{{ continue_url }}">I've saved them, continue</a>
+</div>
+{% endblock %}

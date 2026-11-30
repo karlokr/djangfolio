@@ -1,0 +1,10 @@
+{% extends "admin/login.html" %}
+{# The two-factor pages (portfolio/two_factor.py): the login page's box, with their own content. #}
+{% block content %}
+<div id="content-main" class="two-factor">
+  {% block two_factor %}{% endblock %}
+  <form method="post" action="{{ logout_url }}" class="two-factor-signout">{% csrf_token %}
+    <button type="submit" class="two-factor-link">Sign out</button>
+  </form>
+</div>
+{% endblock %}

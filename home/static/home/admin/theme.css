@@ -593,3 +593,25 @@ html[data-edit-lang="both"] fieldset.admin-bilingual > .form-row[data-lang]:not(
 html[data-edit-lang="both"] fieldset.admin-bilingual .vTextField,
 html[data-edit-lang="both"] fieldset.admin-bilingual textarea { max-width: none; }
 @media (max-width: 900px) { html[data-edit-lang="both"] fieldset.admin-bilingual { display: block; } }
+
+/* ---- Two-factor sign-in (admin/two_factor/*.html) ------------------------ */
+.two-factor-title { font-size: 1.25rem; margin: 0 0 6px; padding: 0; }
+.two-factor-lead { color: var(--body-quiet-color); margin: 0 0 16px; line-height: 1.5; }
+.two-factor-steps { padding-left: 20px; margin: 0 0 12px; }
+.two-factor-steps li { margin-bottom: 10px; line-height: 1.5; }
+.two-factor-qr { margin: 10px 0 8px; }
+.two-factor-qr svg { display: block; width: 180px; height: 180px; border-radius: 8px; }
+.two-factor-secret summary { cursor: pointer; color: var(--link-fg); font-size: 13px; }
+.two-factor-secret code { display: inline-block; margin-top: 6px; font-size: 14px; letter-spacing: .05em; user-select: all; }
+.login .two-factor input[name="code"] { font-size: 18px; letter-spacing: .15em; }
+.two-factor-codes {
+    list-style: none; padding: 0; margin: 0 0 16px;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px 16px;
+}
+.two-factor-codes code { font-size: 15px; letter-spacing: .05em; user-select: all; }
+.two-factor-continue { display: block; text-align: center; padding: 10px; }
+.two-factor-signout { margin-top: 14px; text-align: center; }
+.two-factor-link {
+    background: none; border: 0; padding: 0; cursor: pointer;
+    color: var(--link-fg); font-size: 13px; text-decoration: underline;
+}
