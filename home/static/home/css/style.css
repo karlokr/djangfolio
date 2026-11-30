@@ -289,35 +289,31 @@ html, body {
     background-color: var(--color-hover-tint);
 }
 
-/* The collapsed (mobile) menu: set apart from the top row by a gap and a
-   hairline, rows left-aligned with the site name, a little space between
-   them, and the current page marked by an amber bar at its start and its
-   text colour rather than a block of tint. The spacing sits inside the
+/* The collapsed (mobile) menu: a clear gap below the top row so the
+   current page's highlight doesn't touch the menu button, items centred
+   with a little space between them, and each highlight a rounded pill
+   around its word rather than a full-width bar. The spacing sits inside the
    menu, so it opens and closes with the menu's own animation. */
 @media (max-width: 991.98px) {
     .navbar-expand-lg .navbar-nav {
-        margin-top: 0.5rem;
-        padding: 0.5rem 0 0.25rem;
-        border-top: 1px solid var(--color-border-light);
-        text-align: left;
-        gap: 2px;
+        margin-top: 0.75rem;
+        padding-bottom: 0.5rem;
+        align-items: center;
+        gap: 0.25rem;
     }
 
     .navbar-expand-lg .navbar-nav .nav-link {
-        padding: 0.625rem 0.75rem;
-        border-radius: 6px;
+        display: inline-block;
+        padding: 0.5rem 1.5rem;
+        border-radius: 999px;
     }
 
+    .navbar-expand-lg .navbar-nav .nav-item.active .nav-link,
     .navbar-expand-lg .navbar-nav .nav-link:hover {
-        background-color: var(--color-hover-tint-subtle);
-    }
-
-    .navbar-expand-lg .navbar-nav .nav-item.active .nav-link {
-        background-color: var(--color-hover-tint-subtle);
-        box-shadow: inset 3px 0 0 var(--color-primary);
-        border-radius: 0 6px 6px 0;
+        background-color: var(--color-hover-tint);
     }
 }
+
 
 
 /* --------------------------------------
