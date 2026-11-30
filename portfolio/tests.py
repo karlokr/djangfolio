@@ -48,7 +48,9 @@ class TwoFactorTests(TestCase):
         self.assertRedirects(response, f'{ADMIN}two-factor/setup/', fetch_redirect_response=False)
 
         page = self.client.get(f'{ADMIN}two-factor/setup/')
-        self.assertContains(page, '<svg')
+        # The whole QR code scales to the box (a viewBox, no fixed size).
+        self.assertRegex(page.content.decode(), r'<svg[^>]*viewBox="0 0 (\d+) \1"')
+        self.assertNotRegex(page.content.decode(), r'<svg[^>]*\swidth="')
         device = TOTPDevice.objects.get(user=self.user, confirmed=False)
         self.assertContains(page, b32encode(device.bin_key).decode()[:4])
         # Reloading keeps the same secret (the app may already have it).

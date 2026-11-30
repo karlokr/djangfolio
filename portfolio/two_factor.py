@@ -203,6 +203,9 @@ def _new_backup_codes(user):
 def _qr_svg(data):
     import segno
     out = BytesIO()
-    segno.make(data, error='m').save(out, kind='svg', scale=5, border=2, xmldecl=False,
-                                     svgns=True, dark='#111', light='#fff')
+    # omitsize: a viewBox instead of a fixed width and height, so the CSS
+    # size (theme.css) scales the whole code rather than cropping it, which
+    # left phones unable to read it.
+    segno.make(data, error='m').save(out, kind='svg', border=4, xmldecl=False, svgns=True,
+                                     omitsize=True, dark='#111', light='#fff')
     return out.getvalue().decode()
