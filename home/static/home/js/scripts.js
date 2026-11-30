@@ -21,7 +21,7 @@ jQuery(function ($) {
         $('#right-container').removeClass('loading');
         $('#profile-image').removeClass('loading');
         $('#content-loading').removeClass('loading');
-        $('#preloader').delay(700).fadeOut(700);
+        // The preloader is lifted by base_layout.html, on every page.
         $('.resume-button').addClass('selected');
         // Only fetch GitHub repos on the home page
         if ($('#github-items').length) {

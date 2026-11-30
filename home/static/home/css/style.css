@@ -289,14 +289,31 @@ html, body {
     background-color: var(--color-hover-tint);
 }
 
-/* In the collapsed (mobile) menu the links are full-width rows, so the
-   same tint would read as a heavy bar: use a fainter one there. */
+/* The collapsed (mobile) menu: a clear gap below the top row so the
+   current page's highlight doesn't touch the menu button, items centred
+   with a little space between them, and each highlight a rounded pill
+   around its word rather than a full-width bar. The spacing sits inside the
+   menu, so it opens and closes with the menu's own animation. */
 @media (max-width: 991.98px) {
+    .navbar-expand-lg .navbar-nav {
+        margin-top: 0.75rem;
+        padding-bottom: 0.5rem;
+        align-items: center;
+        gap: 0.25rem;
+    }
+
+    .navbar-expand-lg .navbar-nav .nav-link {
+        display: inline-block;
+        padding: 0.5rem 1.5rem;
+        border-radius: 999px;
+    }
+
     .navbar-expand-lg .navbar-nav .nav-item.active .nav-link,
     .navbar-expand-lg .navbar-nav .nav-link:hover {
-        background-color: var(--color-hover-tint-subtle);
+        background-color: var(--color-hover-tint);
     }
 }
+
 
 
 /* --------------------------------------
@@ -1129,6 +1146,63 @@ button:focus,
     right: 0;
     top: 0;
     z-index: 9999;
+}
+
+/* Switching language (base_layout.html): the new page shows without the
+   preloader, in the view the visitor left, and crossfades from the old one
+   where the browser supports cross-document view transitions. Other page
+   loads skip the transition (base_layout.html). */
+@view-transition {
+    navigation: auto;
+}
+
+/* In the crossfade, each navbar item moves on its own: when "Home" becomes
+   the wider "Početna", the links, theme toggle and flags glide to their new
+   places instead of fading out in one spot and in at another. The mobile
+   and desktop copies of the toggle and flags share names; only one of each
+   is ever shown. */
+.navbar-brand { view-transition-name: nav-brand; }
+.nav-item[data-section="home"] { view-transition-name: nav-home; }
+.nav-item[data-section="blog"] { view-transition-name: nav-blog; }
+.nav-item[data-section="projects"] { view-transition-name: nav-projects; }
+#theme-toggle,
+#theme-toggle-desktop { view-transition-name: nav-theme; }
+.language-switch-link[hreflang="en"] { view-transition-name: nav-flag-en; }
+.language-switch-link[hreflang="hr"] { view-transition-name: nav-flag-hr; }
+
+.navbar-brand,
+.nav-item[data-section],
+#theme-toggle,
+#theme-toggle-desktop,
+.language-switch-link {
+    view-transition-class: nav-part;
+}
+
+/* Keep each item's text at its own size while its box changes width (the
+   default stretches the old and new snapshots to fit), anchored left. */
+::view-transition-old(*.nav-part),
+::view-transition-new(*.nav-part) {
+    width: auto;
+    height: 100%;
+    object-fit: none;
+    object-position: left center;
+}
+
+::view-transition-group(*) {
+    animation-duration: 0.22s;
+    animation-timing-function: ease-out;
+}
+
+html.language-switch-load #preloader {
+    display: none !important;
+}
+
+html.language-switch-portfolio #resume {
+    display: none !important;
+}
+
+html.language-switch-portfolio #projects {
+    display: block !important;
 }
 
 /* Always reserve the scrollbar's space so the layout never shifts sideways

@@ -573,7 +573,7 @@ class LanguageTests(TestCase):
         response = self.client.get('/blog/')
         self.assertContains(response, '<html lang="en">')
         self.assertNotContains(response, 'hreflang=')
-        self.assertNotContains(response, 'language-switch')
+        self.assertNotContains(response, 'class="language-switch ')
 
     def test_croatian_is_on(self):
         response = self.client.get('/hr/blog/')
@@ -634,3 +634,51 @@ class LanguageTests(TestCase):
         self.assertContains(response, 'action="/fr/send-email/"')
         response = self.client.post('/fr/send-email/', {'name': '', 'email': 'a@b.co', 'message': 'hi'})
         self.assertEqual(response.status_code, 400)
+
+
+class HomePageQueryTests(TestCase):
+    """The home page's database work doesn't grow with its content: skills,
+    resume entries and projects are fetched per kind, not per item."""
+
+    def setUp(self):
+        from resume.models import Resume
+        self.resume = Resume.objects.create(name='Jane Doe', headline='Engineer', location='Earth', about_text='Hi')
+
+    def add_content(self, n):
+        from projects.models import ProjectFeature, ProjectImage, SoftwareProject
+        from resume.models import Skill, SkillGroup, WorkExperience, WorkExperienceItem
+        start = SkillGroup.objects.count()
+        for i in range(start, start + n):
+            group = SkillGroup.objects.create(skill_group=f'Group {i}')
+            for j in range(3):
+                Skill.objects.create(skill=f'Skill {i}.{j}', skill_group=group, resume=self.resume)
+            job = WorkExperience.objects.create(title=f'Job {i}', company='Co', location='Earth',
+                                                start_date='2020', end_date='2021', resume=self.resume)
+            WorkExperienceItem.objects.create(text='Did things', experience=job)
+            project = SoftwareProject.objects.create(title=f'Project {i}', slug=f'project-{i}',
+                                                     short_description='x', long_description='x', css_id=f'p{i}')
+            ProjectFeature.objects.create(text='Fast', project=project)
+            ProjectImage.objects.create(image='projects/example.png', project=project)
+
+    def count_queries(self):
+        from django.db import connection
+        from django.test.utils import CaptureQueriesContext
+        with CaptureQueriesContext(connection) as queries:
+            self.assertEqual(self.client.get('/').status_code, 200)
+        return len(queries)
+
+    def test_queries_dont_grow_with_content(self):
+        self.add_content(2)
+        self.client.get('/')  # warm caches (site configuration, etc.)
+        few = self.count_queries()
+        self.add_content(5)
+        self.assertEqual(self.count_queries(), few)
+
+    def test_skills_listed_under_their_group(self):
+        from resume.models import Skill, SkillGroup
+        group = SkillGroup.objects.create(skill_group='Languages')
+        SkillGroup.objects.create(skill_group='Empty')
+        Skill.objects.create(skill='Python', skill_group=group, resume=self.resume)
+        Skill.objects.create(skill='Go', skill_group=group, resume=self.resume)
+        html = self.client.get('/').content.decode()
+        self.assertRegex(html, r'Languages</b></p>\s*.*?<p class="res-strengths"><span class="res-skill">Python</span><span class="res-skill">Go</span></p>')
