@@ -5,7 +5,8 @@ Makes site configuration available to all templates.
 from django.conf import settings
 from django.urls import translate_url
 from django.utils.translation import get_language
-from .models import SiteConfiguration
+from . import languages as site_languages
+from .models import site_config_for
 from .seo import site_root as get_site_root
 
 
@@ -29,7 +30,7 @@ def site_config(request):
         canonical_url += f'?page={int(page)}'
 
     return {
-        'site_config': SiteConfiguration.get_solo(),
+        'site_config': site_config_for(request),
         'site_root': site_root,
         'canonical_url': canonical_url,
         # Empty when Turnstile is off; the contact forms then render without it.
@@ -43,15 +44,16 @@ LANGUAGE_FLAGS = {'en': 'ca', 'hr': 'hr'}
 
 
 def languages(request):
-    """This page in each of the site's languages, for hreflang links and the
-    navbar's language menu. Empty while the site has only one language.
+    """This page in each language the site shows, for hreflang links and the
+    navbar's language switch. Empty while only English is on.
     """
-    if len(settings.LANGUAGES) < 2:
+    enabled = site_languages.enabled(site_config_for(request))
+    if len(enabled) < 2:
         return {'language_links': [], 'default_language': settings.LANGUAGE_CODE}
     site_root = get_site_root(request)
     current = get_language()
     links = []
-    for code, name in settings.LANGUAGES:
+    for code, name in enabled:
         url = translate_url(site_root + request.path, code)
         flag = LANGUAGE_FLAGS.get(code)
         links.append({

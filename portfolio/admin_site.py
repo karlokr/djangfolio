@@ -49,11 +49,17 @@ class PortfolioAdminSite(admin.AdminSite):
 
     def each_context(self, request):
         context = super().each_context(request)
+        from django.conf import settings
         try:
+            from home import languages
             from home.models import SiteConfiguration
-            name = SiteConfiguration.get_solo().full_name
+            config = SiteConfiguration.get_solo()
+            name = config.full_name
+            # The languages whose fields the forms show (admin.js hides the rest).
+            context['admin_languages'] = languages.enabled(config)
         except Exception:
             name = ''
+            context['admin_languages'] = [(settings.LANGUAGE_CODE, settings.LANGUAGE_CODE)]
         context['site_owner_name'] = name
         context['site_owner_first_name'] = name.split()[0] if name.split() else ''
         return context

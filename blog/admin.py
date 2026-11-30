@@ -5,12 +5,12 @@ from django.utils.html import format_html
 from django.conf import settings
 from markdownx.admin import MarkdownxModelAdmin
 from modeltranslation.admin import TranslationAdmin
-from home.admin_mixins import translation_pill
+from home.admin_mixins import TranslationStatusMixin, translation_pill
 from .models import BlogPost, BlogCategory, BlogTag
 
 
 @admin.register(BlogPost)
-class BlogPostAdmin(TranslationAdmin, MarkdownxModelAdmin):
+class BlogPostAdmin(TranslationStatusMixin, TranslationAdmin, MarkdownxModelAdmin):
     list_display = ['thumbnail', 'title', 'status', 'translated', 'created_date', 'category_list']
     list_display_links = ['thumbnail', 'title']
     list_filter = ['published', 'categories']
@@ -55,7 +55,7 @@ class BlogPostAdmin(TranslationAdmin, MarkdownxModelAdmin):
             return format_html('<span class="admin-pill admin-pill-ok">Published</span>')
         return format_html('<span class="admin-pill">Draft</span>')
 
-    @admin.display(description='Croatian')
+    @admin.display(description='Translation')
     def translated(self, obj):
         return translation_pill(obj, ('title', 'excerpt', 'content'))
 

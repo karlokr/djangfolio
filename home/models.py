@@ -87,6 +87,17 @@ class SiteConfiguration(models.Model):
         help_text='Show the Projects link in the navigation bar'
     )
 
+    # Languages besides English that the site shows (codes from
+    # settings.LANGUAGES; see home/languages.py). Empty: English only.
+    extra_languages = models.JSONField(
+        default=list,
+        blank=True,
+        verbose_name='Languages',
+        help_text='Languages the site is shown in besides English, which is always on. '
+                  'Each gets its own addresses (/hr/…), a flag in the navigation bar, '
+                  'and its fields in the admin.',
+    )
+
     # Search engines (both optional; see home/templates/home/seo_title.txt
     # and seo_description.txt for what is used when they're blank)
     seo_title = models.CharField(
@@ -125,3 +136,12 @@ class SiteConfiguration(models.Model):
     def __str__(self):
         return f'Site Configuration for {self.full_name}'
 
+
+
+def site_config_for(request):
+    """The Site Configuration, read once per request."""
+    config = getattr(request, '_site_config', None)
+    if config is None:
+        config = SiteConfiguration.get_solo()
+        request._site_config = config
+    return config

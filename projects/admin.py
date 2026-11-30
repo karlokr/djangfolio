@@ -10,7 +10,7 @@ from django.utils.html import format_html
 
 from modeltranslation.admin import TranslationAdmin, TranslationTabularInline
 
-from home.admin_mixins import translation_pill
+from home.admin_mixins import TranslationStatusMixin, translation_pill
 from home.admin_widgets import ImagePreviewWidget
 from projects.models import (
     CompanyProjectLink, GitHubProjectLink, InstitutionProjectLink, LiveProjectLink,
@@ -110,7 +110,7 @@ class PlayStoreLinkInline(LinkInline):
     verbose_name_plural = 'Links: Play Store'
 
 
-class ProjectAdmin(TranslationAdmin):
+class ProjectAdmin(TranslationStatusMixin, TranslationAdmin):
     prepopulated_fields = {'slug': ('title',)}
     list_display = ['thumbnail', 'title', 'technology', 'translated', 'pub_date', 'page_link']
     list_display_links = ['thumbnail', 'title']
@@ -160,7 +160,7 @@ class ProjectAdmin(TranslationAdmin):
             return format_html('<span class="admin-thumb admin-thumb-empty"></span>')
         return format_html('<img class="admin-thumb" src="{}" alt="" loading="lazy">', image.image.url)
 
-    @admin.display(description='Croatian')
+    @admin.display(description='Translation')
     def translated(self, obj):
         return translation_pill(obj, ('title', 'short_description', 'long_description'))
 

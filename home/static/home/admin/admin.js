@@ -46,9 +46,42 @@
 (function () {
     'use strict';
 
-    var NAMES = { en: 'English', hr: 'Hrvatski' };
     var KEY = 'admin-edit-language';
     var DEFAULT = 'en';
+
+    // The languages switched on (Site Configuration > Languages), from the
+    // <meta name="admin-languages" content="en:English,hr:Hrvatski"> in
+    // base_site.html. Fields in other languages are kept in the form (so
+    // saving doesn't erase them) but hidden.
+    var NAMES = {};
+    var ENABLED = [];
+    (function () {
+        var meta = document.querySelector('meta[name="admin-languages"]');
+        (meta ? meta.content : 'en:English').split(',').forEach(function (pair) {
+            var i = pair.indexOf(':');
+            if (i < 1) return;
+            var code = pair.slice(0, i);
+            NAMES[code] = pair.slice(i + 1);
+            ENABLED.push(code);
+        });
+        if (ENABLED.indexOf(DEFAULT) === -1) ENABLED.unshift(DEFAULT);
+    })();
+
+    function isOff(lang) { return ENABLED.indexOf(lang) === -1; }
+
+    // Hide everything in a language that's switched off.
+    function markOff(root) {
+        root.querySelectorAll('[data-lang]').forEach(function (el) {
+            el.classList.toggle('admin-lang-off', isOff(el.dataset.lang));
+        });
+    }
+
+    // Show only the chosen language's fields, or all of them side by side.
+    function showMode(mode) {
+        document.querySelectorAll('[data-lang]').forEach(function (el) {
+            el.classList.toggle('admin-lang-hidden', mode !== 'both' && el.dataset.lang !== mode);
+        });
+    }
 
     function langOf(el) {
         var m = /_([a-z]{2}(?:_[a-z]+)?)$/.exec(el.name || '');
@@ -74,8 +107,6 @@
         var name = el.name.replace(/_[a-z]{2}(?:_[a-z]+)?$/, '_' + lang);
         return el.form ? el.form.elements[name] : null;
     }
-
-    var langs = Object.keys(NAMES);
 
     function markMissing(el) {
         if (langOf(el) === DEFAULT) return;
@@ -109,17 +140,22 @@
         // Table headers carry the field name (class "column-text_hr").
         root.querySelectorAll('.tabular thead th[class*="column-"]').forEach(function (th) {
             var m = /column-\S+?_([a-z]{2})(?:\s|$)/.exec(th.className);
-            if (m && langs.indexOf(m[1]) !== -1) th.dataset.lang = m[1];
+            if (m && m[1].length === 2) th.dataset.lang = m[1];
         });
+        markOff(root);
+        showMode(document.documentElement.dataset.editLang || DEFAULT);
     }
 
-    function apply(mode) {
+    function apply(mode, remember) {
         document.documentElement.dataset.editLang = mode;
+        showMode(mode);
         document.querySelectorAll('.admin-langbar button').forEach(function (b) {
             b.classList.toggle('active', b.dataset.mode === mode);
             b.setAttribute('aria-pressed', b.dataset.mode === mode ? 'true' : 'false');
         });
-        try { localStorage.setItem(KEY, mode); } catch (e) { /* storage off */ }
+        if (remember !== false) {
+            try { localStorage.setItem(KEY, mode); } catch (e) { /* storage off */ }
+        }
         document.dispatchEvent(new CustomEvent('admin:language', { detail: mode }));
     }
     window.adminSetEditLanguage = apply;
@@ -153,9 +189,17 @@
         var fields = translatedFields(form);
         if (!fields.length) return;
         var langs = [];
-        fields.forEach(function (el) { var l = langOf(el); if (langs.indexOf(l) === -1) langs.push(l); });
+        fields.forEach(function (el) {
+            var l = langOf(el);
+            if (langs.indexOf(l) === -1 && !isOff(l)) langs.push(l);
+        });
         langs.sort(function (a, b) { return a === DEFAULT ? -1 : b === DEFAULT ? 1 : a.localeCompare(b); });
         setUp(form);
+        // Only English switched on: no bar, just the English fields.
+        if (langs.length < 2) {
+            apply(DEFAULT, false);
+            return;
+        }
         // The blog post editor places its own bar (data-langbar); other forms
         // get one above their first section.
         var slot = form.querySelector('[data-langbar]');

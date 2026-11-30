@@ -18,12 +18,18 @@ from projects.models import Project
 class SiteUrlSitemap(Sitemap):
     """Builds its addresses on SITE_URL's scheme and host when it's set.
 
-    Every page is listed once per language in settings.LANGUAGES, each with
+    Every page is listed once per language that's switched on, each with
     links to its other languages (hreflang) and the English default.
     """
     i18n = True
     alternates = True
     x_default = True
+
+    @property
+    def languages(self):
+        # Only the languages switched on in the admin (home/languages.py).
+        from home import languages
+        return languages.enabled_codes()
 
     def get_protocol(self, protocol=None):
         return urlsplit(settings.SITE_URL).scheme if settings.SITE_URL else super().get_protocol(protocol)

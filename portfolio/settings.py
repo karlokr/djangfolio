@@ -92,6 +92,8 @@ MIDDLEWARE.extend([
     'django.contrib.sessions.middleware.SessionMiddleware',
     # Picks the language from the address (/fr/...); unprefixed is English.
     'django.middleware.locale.LocaleMiddleware',
+    # Languages switched off in the admin redirect to English (home/languages.py).
+    'portfolio.middleware.EnabledLanguagesMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
@@ -183,6 +185,8 @@ AUTH_PASSWORD_VALIDATORS = [
 
 LANGUAGE_CODE = 'en'
 
+# Every language the site can show. Which of them it does show is chosen
+# in the admin (Site Configuration > Languages); English is always on.
 LANGUAGES = [
     ('en', 'English'),
     ('hr', 'Hrvatski'),
