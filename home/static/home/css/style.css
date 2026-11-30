@@ -1139,6 +1139,43 @@ button:focus,
     navigation: auto;
 }
 
+/* In the crossfade, each navbar item moves on its own: when "Home" becomes
+   the wider "Početna", the links, theme toggle and flags glide to their new
+   places instead of fading out in one spot and in at another. The mobile
+   and desktop copies of the toggle and flags share names; only one of each
+   is ever shown. */
+.navbar-brand { view-transition-name: nav-brand; }
+.nav-item[data-section="home"] { view-transition-name: nav-home; }
+.nav-item[data-section="blog"] { view-transition-name: nav-blog; }
+.nav-item[data-section="projects"] { view-transition-name: nav-projects; }
+#theme-toggle,
+#theme-toggle-desktop { view-transition-name: nav-theme; }
+.language-switch-link[hreflang="en"] { view-transition-name: nav-flag-en; }
+.language-switch-link[hreflang="hr"] { view-transition-name: nav-flag-hr; }
+
+.navbar-brand,
+.nav-item[data-section],
+#theme-toggle,
+#theme-toggle-desktop,
+.language-switch-link {
+    view-transition-class: nav-part;
+}
+
+/* Keep each item's text at its own size while its box changes width (the
+   default stretches the old and new snapshots to fit), anchored left. */
+::view-transition-old(*.nav-part),
+::view-transition-new(*.nav-part) {
+    width: auto;
+    height: 100%;
+    object-fit: none;
+    object-position: left center;
+}
+
+::view-transition-group(*) {
+    animation-duration: 0.22s;
+    animation-timing-function: ease-out;
+}
+
 html.language-switch-load #preloader {
     display: none !important;
 }

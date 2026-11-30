@@ -1,7 +1,8 @@
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.translation import gettext
-from projects.models import Project
+from django.db.models import Prefetch
+from projects.models import Project, ProjectImage
 from home import seo
 from home.models import SiteConfiguration
 from home.templatetags.custom_filters import seo_description
@@ -9,7 +10,10 @@ from portfolio.htmx import wants_partial
 
 # Create your views here.
 def projects_list(request):
-    projects = Project.objects.all()
+    # The cards show each project's first image: fetched for all projects in one query.
+    projects = Project.objects.prefetch_related(
+        Prefetch('projectimage_set', queryset=ProjectImage.objects.order_by('pk')),
+    )
     name = SiteConfiguration.get_solo().full_name
     context = {
         'page_title': seo.page_title(gettext('Projects'), name),

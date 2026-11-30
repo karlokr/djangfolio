@@ -122,6 +122,12 @@
 </div>
 
 {% include 'home/navbar.html' with active_page=active_page %}
+{% if language_links %}
+{# Fetch the other language's page while the pointer rests on its flag (or as it's pressed, on touch screens), so the switch doesn't wait for the server. Browsers without speculation rules ignore this. #}
+<script type="speculationrules" nonce="{{ request.csp_nonce }}">
+{"prefetch": [{"source": "document", "where": {"selector_matches": ".language-switch-link:not(.is-current)"}, "eagerness": "moderate"}]}
+</script>
+{% endif %}
 
 <main id="main-content" {% block content_attrs %}{% endblock %}>
     {% block content %}
@@ -317,7 +323,13 @@
         // (overflow: hidden) under the preloader: both made the scrollbar vanish
         // and reappear, shifting the layout, on every full page load. The
         // fixed preloader overlay alone covers the page while it fades.
-        $('#preloader').delay(700).fadeOut(700);
+        // It lifts as soon as the fonts are ready (so text doesn't visibly
+        // swap font), or after 400ms at most, rather than a fixed 1.4s.
+        const fontsReady = document.fonts ? document.fonts.ready : Promise.resolve();
+        Promise.race([fontsReady, new Promise(function(resolve) { setTimeout(resolve, 400); })])
+            .then(function() {
+                $('#preloader').stop(true, true).fadeOut(300);
+            });
         assignBlogImageModals();
     });
     

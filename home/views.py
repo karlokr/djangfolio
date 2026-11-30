@@ -12,20 +12,50 @@ from home.github import get_repos
 from home.models import SiteConfiguration
 from django.views.decorators.http import require_GET
 from projects.models import SoftwareProject, MathPhysicsProject, WebProject
-from resume.models import Resume, SkillGroup
+from django.db.models import Prefetch
+from projects.models import ProjectImage
+from resume.models import Resume, Skill, SkillGroup
 import logging
 from portfolio.htmx import wants_partial
 
 logger = logging.getLogger(__name__)
 
 # Create your views here.
+# Everything the home page's project sections show of each project, fetched
+# in one query per kind rather than one per project.
+PROJECT_PREFETCH = (
+    Prefetch('projectimage_set', queryset=ProjectImage.objects.order_by('pk')),
+    'projectvideo_set',
+    'projectfeature_set',
+    'projectspecialthanks_set',
+    'projectteammate_set',
+    'liveprojectlink_set',
+)
+
+# The same for the resume's sections and their bullet points.
+RESUME_PREFETCH = (
+    'expertiseitem_set',
+    'education_set',
+    'workexperience_set__workexperienceitem_set',
+    'academicexperience_set__academicexperienceitem_set',
+    'resumeproject_set__resumeprojectexperienceitem_set',
+    'volunteerwork_set__volunteerexperienceitem_set',
+)
+
+
 def home_page(request):
-    software_projects = SoftwareProject.objects.order_by('-pub_date')
-    mathphysics_projects = MathPhysicsProject.objects.order_by('-pub_date')
-    web_projects = WebProject.objects.order_by('-pub_date')
-    resume = Resume.objects.first()  # Use .first() instead of [0] to handle empty queryset
-    
-    skill_groups = SkillGroup.objects.all()
+    software_projects = SoftwareProject.objects.order_by('-pub_date').prefetch_related(*PROJECT_PREFETCH)
+    mathphysics_projects = MathPhysicsProject.objects.order_by('-pub_date').prefetch_related(*PROJECT_PREFETCH)
+    web_projects = WebProject.objects.order_by('-pub_date').prefetch_related(*PROJECT_PREFETCH)
+    resume = Resume.objects.prefetch_related(*RESUME_PREFETCH).first()
+
+    # Each group with this resume's skills in it (skill.skills), in one
+    # query, instead of the template checking every skill against every group.
+    skill_groups = SkillGroup.objects.prefetch_related(Prefetch(
+        'skill_set',
+        queryset=Skill.objects.filter(resume=resume).order_by('pk'),
+        to_attr='skills',
+    ))
     config = SiteConfiguration.get_solo()
     context = {
         'software_projects': software_projects,
