@@ -29,7 +29,12 @@
         <link rel="icon" type="image/png" href="{% url 'home:favicon_png' %}" sizes="192x192">
         <link rel="apple-touch-icon" href="{% url 'home:apple_touch_icon' %}">
     {% endif %}
-    <link rel="stylesheet" type="text/css" href="{% static 'typeface-hind/index.css' %}">
+    {# Hind, the weights the site uses. Each file covers Latin, Latin Extended (č ć đ š ž) and Devanagari; browsers download only the parts a page's text needs. #}
+    <link rel="stylesheet" type="text/css" href="{% static '@fontsource/hind/300.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static '@fontsource/hind/400.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static '@fontsource/hind/500.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static '@fontsource/hind/600.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static '@fontsource/hind/700.css' %}">
     <link rel="stylesheet" type="text/css" href="{% static '@fortawesome/fontawesome-free/css/all.min.css' %}">
     <link rel="stylesheet" type="text/css" href="{% static 'bootstrap-4/dist/css/bootstrap.min.css' %}">
     <link href="{% static 'home/css/style.css' %}" rel="stylesheet">
