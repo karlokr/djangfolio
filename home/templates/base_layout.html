@@ -333,6 +333,33 @@
         assignBlogImageModals();
     });
     
+    // The language flags point at this page in each language. htmx swaps
+    // only the content when moving between pages (to a blog post, say), not
+    // the navbar, so the flags still pointed at the page first loaded: point
+    // them at the current address again after each move.
+    function updateLanguageLinks() {
+        const links = document.querySelectorAll('a.language-switch-link');
+        if (!links.length) {
+            return;
+        }
+        const defaultLanguage = '{{ default_language|escapejs }}';
+        const prefixed = Array.prototype.map.call(links, function(link) { return link.hreflang; })
+            .filter(function(code) { return code !== defaultLanguage; });
+        let path = window.location.pathname;
+        prefixed.forEach(function(code) {
+            if (path === '/' + code || path.indexOf('/' + code + '/') === 0) {
+                path = path.slice(code.length + 1) || '/';
+            }
+        });
+        links.forEach(function(link) {
+            const prefix = link.hreflang === defaultLanguage ? '' : '/' + link.hreflang;
+            link.href = window.location.origin + prefix + path + window.location.search;
+        });
+    }
+    listenOnce(document.body, 'htmx:pushedIntoHistory', updateLanguageLinks);
+    listenOnce(document.body, 'htmx:historyRestore', updateLanguageLinks);
+    listenOnce(window, 'popstate', function() { setTimeout(updateLanguageLinks, 0); });
+
     // The language flags: note where the visitor is, for the next page.
     listenOnce(document, 'click', function(event) {
         const link = event.target.closest && event.target.closest('a.language-switch-link');
