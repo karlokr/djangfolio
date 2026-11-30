@@ -1,0 +1,25 @@
+{% extends "admin/two_factor/base.html" %}
+{% block two_factor %}
+<h1 class="two-factor-title">Set up two-factor sign-in</h1>
+<p class="two-factor-lead">Signing in to the admin needs a code from an authenticator app (1Password, Google Authenticator, Authy, Microsoft Authenticator…) as well as your password.</p>
+<ol class="two-factor-steps">
+  <li>In the app, add an account and scan this code.
+    <div class="two-factor-qr" role="img" aria-label="QR code for your authenticator app">{{ qr_svg|safe }}</div>
+    <details class="two-factor-secret">
+      <summary>Can't scan it? Enter this key instead</summary>
+      <code>{{ secret }}</code>
+    </details>
+  </li>
+  <li>Enter the 6-digit code the app shows.</li>
+</ol>
+<form method="post" id="login-form">{% csrf_token %}
+  <div class="form-row">
+    {{ form.code.errors }}
+    {{ form.code.label_tag }} {{ form.code }}
+    <input type="hidden" name="next" value="{{ next }}">
+  </div>
+  <div class="submit-row">
+    <input type="submit" value="Turn on two-factor sign-in">
+  </div>
+</form>
+{% endblock %}

@@ -596,6 +596,33 @@ If you get "CSRF verification failed" errors when using the admin panel:
 - **Configure ALLOWED_HOSTS** properly
 - **Backup your database** regularly
 
+### Two-factor sign-in
+
+The admin needs a code from an authenticator app (1Password, Google
+Authenticator, Authy…) as well as the password. The first time an account
+signs in, it's asked to scan a QR code and confirm one code, and is then
+shown ten single-use backup codes for when the phone isn't at hand. Save
+them in a password manager.
+
+Lost both the phone and the backup codes? On the server, print a new
+backup code:
+
+```bash
+docker compose exec web python manage.py addstatictoken <username>
+```
+
+Then sign in with it, delete your entries under **Accounts & security >
+Authenticator apps** and **Backup codes**, and sign out and in again: with
+neither left, the admin walks you through setting up the new phone.
+
+### Failed logins
+
+django-axes locks an address out for an hour after 5 failed logins (wrong
+passwords and wrong 2FA codes both count). **Accounts & security > Login
+failures** keeps a record of every failure; **Login attempts** only holds
+the past hour's, per address, which is what the lockout counts. Unlock an
+address early with `python manage.py axes_reset`.
+
 ## Project Structure
 
 ```text

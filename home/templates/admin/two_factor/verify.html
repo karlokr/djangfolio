@@ -1,0 +1,15 @@
+{% extends "admin/two_factor/base.html" %}
+{% block two_factor %}
+<h1 class="two-factor-title">Enter your code</h1>
+<p class="two-factor-lead">Open your authenticator app and enter the 6-digit code for this site. No phone? Use one of your backup codes{% if backup_codes_left %} ({{ backup_codes_left }} left){% endif %}.</p>
+<form method="post" id="login-form">{% csrf_token %}
+  <div class="form-row">
+    {{ form.code.errors }}
+    {{ form.code.label_tag }} {{ form.code }}
+    <input type="hidden" name="next" value="{{ next }}">
+  </div>
+  <div class="submit-row">
+    <input type="submit" value="Verify">
+  </div>
+</form>
+{% endblock %}

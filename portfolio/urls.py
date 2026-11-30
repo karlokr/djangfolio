@@ -31,10 +31,11 @@ from home.sitemaps import SITEMAPS
 
 
 def staff_only(view):
-    """Allow only logged-in staff; everyone else gets 403 Forbidden."""
+    """Allow only staff signed in to the admin (password and 2FA code);
+    everyone else gets 403 Forbidden."""
     @wraps(view)
     def wrapped(request, *args, **kwargs):
-        if not (request.user.is_authenticated and request.user.is_staff):
+        if not admin.site.has_permission(request):
             raise PermissionDenied
         return view(request, *args, **kwargs)
     return wrapped

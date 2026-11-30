@@ -4,6 +4,7 @@ import urllib.error
 import urllib.parse
 from unittest import mock
 
+from portfolio.testing import login_to_admin
 from django.conf import settings
 from django.core import mail
 from django.core.cache import cache
@@ -674,7 +675,7 @@ class EnabledLanguagesTests(TestCase):
 
     def test_switched_on_in_the_admin(self):
         from django.contrib.auth.models import User
-        self.client.force_login(User.objects.create_superuser('admin', 'admin@example.com', 'pw'))
+        login_to_admin(self.client, User.objects.create_superuser('admin', 'admin@example.com', 'pw'))
         config = SiteConfiguration.get_solo()
         url = f'/{settings.ADMIN_URL}home/siteconfiguration/{config.pk}/change/'
         page = self.client.get(url)
@@ -691,7 +692,7 @@ class EnabledLanguagesTests(TestCase):
 
     def test_translation_column_only_while_a_language_is_on(self):
         from django.contrib.auth.models import User
-        self.client.force_login(User.objects.create_superuser('admin', 'admin@example.com', 'pw'))
+        login_to_admin(self.client, User.objects.create_superuser('admin', 'admin@example.com', 'pw'))
         from blog.models import BlogPost
         BlogPost.objects.create(title_en='A post', slug='a-post', excerpt_en='x', content_en='x')
         url = f'/{settings.ADMIN_URL}blog/blogpost/'
