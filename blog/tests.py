@@ -104,6 +104,15 @@ class MathMarkdownTests(SimpleTestCase):
         html = self.assertNoMath('```bash\necho $HOME $x$ \\$y\n```')
         self.assertIn('echo $HOME $x$ \\$y', html)
 
+    def test_windows_line_endings(self):
+        # Posts saved through the admin are stored with \r\n line endings.
+        text = '```\r\nbox $diagram$\r\n```\r\n\r\nWhere $x$ is:\r\n\r\n$$y = k$$\r\n\r\nCosts $5\r\n\r\nand $10'
+        html = self.render(text)
+        self.assertIn('box $diagram$', html)
+        self.assertIn('\\(x\\)', html)
+        self.assertIn('\\[y = k\\]', html)
+        self.assertNotIn('\\(5', html)
+
     def test_frontend_has_no_dollar_delimiters(self):
         """KaTeX auto-render only gets the delimiters the server emits."""
         source = (Path(settings.BASE_DIR) / 'home/templates/base_layout.html').read_text()

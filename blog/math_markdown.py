@@ -31,6 +31,11 @@ _BLANK_LINE = re.compile(r'\n[ \t]*\n')
 
 def markdownify_with_math(content):
     """Convert Markdown to HTML, keeping LaTeX math intact for KaTeX."""
+    # Text saved from a browser form has Windows line endings (\r\n). The
+    # rules below look for \n (a code block's closing fence must end its
+    # line; inline math stops at a blank line), so with \r\n a code block
+    # never closed and every bit of math after it was left as raw $$...$$.
+    content = content.replace('\r\n', '\n').replace('\r', '\n')
     placeholders = {}
 
     def placeholder(math, display):
