@@ -289,12 +289,33 @@ html, body {
     background-color: var(--color-hover-tint);
 }
 
-/* In the collapsed (mobile) menu the links are full-width rows, so the
-   same tint would read as a heavy bar: use a fainter one there. */
+/* The collapsed (mobile) menu: set apart from the top row by a gap and a
+   hairline, rows left-aligned with the site name, a little space between
+   them, and the current page marked by an amber bar at its start and its
+   text colour rather than a block of tint. The spacing sits inside the
+   menu, so it opens and closes with the menu's own animation. */
 @media (max-width: 991.98px) {
-    .navbar-expand-lg .navbar-nav .nav-item.active .nav-link,
+    .navbar-expand-lg .navbar-nav {
+        margin-top: 0.5rem;
+        padding: 0.5rem 0 0.25rem;
+        border-top: 1px solid var(--color-border-light);
+        text-align: left;
+        gap: 2px;
+    }
+
+    .navbar-expand-lg .navbar-nav .nav-link {
+        padding: 0.625rem 0.75rem;
+        border-radius: 6px;
+    }
+
     .navbar-expand-lg .navbar-nav .nav-link:hover {
         background-color: var(--color-hover-tint-subtle);
+    }
+
+    .navbar-expand-lg .navbar-nav .nav-item.active .nav-link {
+        background-color: var(--color-hover-tint-subtle);
+        box-shadow: inset 3px 0 0 var(--color-primary);
+        border-radius: 0 6px 6px 0;
     }
 }
 
