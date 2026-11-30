@@ -600,7 +600,7 @@ html[data-edit-lang="both"] fieldset.admin-bilingual textarea { max-width: none;
 .two-factor-steps { padding-left: 20px; margin: 0 0 12px; }
 .two-factor-steps li { margin-bottom: 10px; line-height: 1.5; }
 .two-factor-qr { margin: 10px 0 8px; }
-.two-factor-qr svg { display: block; width: 180px; height: 180px; border-radius: 8px; }
+.two-factor-qr svg { display: block; width: 220px; height: 220px; max-width: 100%; background: #fff; border-radius: 8px; }
 .two-factor-secret summary { cursor: pointer; color: var(--link-fg); font-size: 13px; }
 .two-factor-secret code { display: inline-block; margin-top: 6px; font-size: 14px; letter-spacing: .05em; user-select: all; }
 .login .two-factor input[name="code"] { font-size: 18px; letter-spacing: .15em; }
