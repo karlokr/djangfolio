@@ -16,7 +16,14 @@ from projects.models import Project
 
 
 class SiteUrlSitemap(Sitemap):
-    """Builds its addresses on SITE_URL's scheme and host when it's set."""
+    """Builds its addresses on SITE_URL's scheme and host when it's set.
+
+    Every page is listed once per language in settings.LANGUAGES, each with
+    links to its other languages (hreflang) and the English default.
+    """
+    i18n = True
+    alternates = True
+    x_default = True
 
     def get_protocol(self, protocol=None):
         return urlsplit(settings.SITE_URL).scheme if settings.SITE_URL else super().get_protocol(protocol)

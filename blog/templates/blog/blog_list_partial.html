@@ -157,7 +157,7 @@
                                 {{ post.title }}
                             </h5>
                             <p class="text-muted small">
-                                <i class="fa-regular fa-calendar"></i> {{ post.created_date|date:"M d, Y" }} | 
+                                <i class="fa-regular fa-calendar"></i> {{ post.created_date|date:_("M d, Y") }} | 
                                 <i class="fa-regular fa-user"></i> {{ post.author }}
                             </p>
                             <p class="card-text text-dark">{{ post.excerpt }}</p>

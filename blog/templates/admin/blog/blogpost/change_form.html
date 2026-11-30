@@ -36,6 +36,8 @@
     {% endif %}
     <span class="pe-stats" id="pe-stats" aria-live="polite"></span>
     <span class="pe-dirty" id="pe-dirty" hidden>{% translate 'Unsaved changes' %}</span>
+    {# admin.js puts the language switch here. #}
+    <span class="pe-langbar" data-langbar></span>
   </div>
   <div class="pe-bar-right">
     {% if change and original.published %}
@@ -55,25 +57,29 @@
 {% with form=adminform.form %}
 <div class="pe-layout">
   <div class="pe-main">
-    <div class="pe-title-wrap{% if form.title.errors %} pe-has-error{% endif %}">
-      {{ form.title.errors }}
-      {{ form.title }}
+    {% for lang in pe_languages %}
+    <div class="pe-title-wrap{% if lang.title.errors %} pe-has-error{% endif %}" data-lang="{{ lang.code }}">
+      <span class="pe-lang-tag">{{ lang.name }}</span>
+      {{ lang.title.errors }}
+      {{ lang.title }}
     </div>
+    {% endfor %}
     <div class="pe-slug{% if form.slug.errors %} pe-has-error{% endif %}">
       <span class="pe-slug-prefix">/blog/</span>{{ form.slug }}<span class="pe-slug-suffix">/</span>
       {{ form.slug.errors }}
     </div>
 
-    <div class="pe-excerpt{% if form.excerpt.errors %} pe-has-error{% endif %}">
-      <label for="{{ form.excerpt.id_for_label }}">{% translate 'Excerpt' %}
+{% for lang in pe_languages %}
+    <div data-lang="{{ lang.code }}" class="pe-excerpt{% if lang.excerpt.errors %} pe-has-error{% endif %}">
+      <label for="{{ lang.excerpt.id_for_label }}">{% translate 'Excerpt' %} <span class="pe-lang-tag">{{ lang.name }}</span>
         <span class="pe-hint">{% translate 'Shown on the blog list and in search results' %}</span>
-        <span class="pe-count" data-count-for="{{ form.excerpt.id_for_label }}" data-count-max="300"></span>
+        <span class="pe-count" data-count-for="{{ lang.excerpt.id_for_label }}" data-count-max="300"></span>
       </label>
-      {{ form.excerpt.errors }}
-      {{ form.excerpt }}
+      {{ lang.excerpt.errors }}
+      {{ lang.excerpt }}
     </div>
 
-    <div class="pe-editor{% if form.content.errors %} pe-has-error{% endif %}" id="pe-editor" data-mode="split">
+    <div class="pe-editor{% if lang.content.errors %} pe-has-error{% endif %}" id="pe-editor-{{ lang.code }}" data-mode="split" data-lang="{{ lang.code }}">
       <div class="pe-toolbar" role="toolbar" aria-label="{% translate 'Formatting' %}">
         <div class="pe-tools">
           <button type="button" data-md="heading" title="{% translate 'Heading' %}">H</button>
@@ -100,13 +106,14 @@
           <button type="button" data-action="focus" title="{% translate 'Focus mode' %} (Esc {% translate 'to exit' %})">&#10530;</button>
         </div>
       </div>
-      {{ form.content.errors }}
-      {{ form.content }}
-      <input type="file" id="pe-image-input" accept="image/jpeg,image/png,image/gif,image/webp" hidden>
+      {{ lang.content.errors }}
+      {{ lang.content }}
+      <input type="file" class="pe-image-input" accept="image/jpeg,image/png,image/gif,image/webp" hidden>
       <div class="pe-editor-foot">
         {% translate 'Markdown. Math: $x$ inline, $$x$$ on its own line. Drop or paste images into the text.' %}
       </div>
     </div>
+{% endfor %}
   </div>
 
   <aside class="pe-side">
@@ -139,11 +146,13 @@
       {% endif %}
       {{ form.featured_image.errors }}
       <div class="pe-file">{{ form.featured_image }}</div>
-      <div class="pe-field">
-        <label for="{{ form.featured_image_caption.id_for_label }}">{% translate 'Caption' %}</label>
-        {{ form.featured_image_caption.errors }}
-        {{ form.featured_image_caption }}
+      {% for lang in pe_languages %}
+      <div class="pe-field" data-lang="{{ lang.code }}">
+        <label for="{{ lang.caption.id_for_label }}">{% translate 'Caption' %} <span class="pe-lang-tag">{{ lang.name }}</span></label>
+        {{ lang.caption.errors }}
+        {{ lang.caption }}
       </div>
+      {% endfor %}
     </section>
 
     <section class="pe-card">

@@ -1,0 +1,574 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-29 18:01-0600\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Language-Team: Croatian\n"
+"Language: hr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2;\n"
+
+#: blog/templates/admin/blog/blogpost/change_form.html:29
+msgid "All posts"
+msgstr "Sve objave"
+
+#: blog/templates/admin/blog/blogpost/change_form.html:29
+msgid "Posts"
+msgstr "Objave"
+
+#: blog/templates/admin/blog/blogpost/change_form.html:31
+#: blog/templates/admin/blog/blogpost/change_form.html:125
+msgid "Published"
+msgstr "Objavljeno"
+
+#: blog/templates/admin/blog/blogpost/change_form.html:33
+msgid "Draft"
+msgstr "Skica"
+
+#: blog/templates/admin/blog/blogpost/change_form.html:35
+msgid "New post"
+msgstr "Nova objava"
+
+#: blog/templates/admin/blog/blogpost/change_form.html:38
+msgid "Unsaved changes"
+msgstr "Nespremljene promjene"
+
+#: blog/templates/admin/blog/blogpost/change_form.html:44
+msgid "View post"
+msgstr "Pogledaj objavu"
+
+#: blog/templates/admin/blog/blogpost/change_form.html:47
+msgid "History"
+msgstr "Povijest"
+
+#: blog/templates/admin/blog/blogpost/change_form.html:49
+msgid "Save & close"
+msgstr "Spremi i zatvori"
+
+#: blog/templates/admin/blog/blogpost/change_form.html:50
+msgid "Save"
+msgstr "Spremi"
+
+#: blog/templates/admin/blog/blogpost/change_form.html:74
+msgid "Excerpt"
+msgstr "Sažetak"
+
+#: blog/templates/admin/blog/blogpost/change_form.html:75
+msgid "Shown on the blog list and in search results"
+msgstr "Prikazuje se na popisu objava i u rezultatima pretraživanja"
+
+#: blog/templates/admin/blog/blogpost/change_form.html:83
+msgid "Formatting"
+msgstr "Oblikovanje"
+
+#: blog/templates/admin/blog/blogpost/change_form.html:85
+msgid "Heading"
+msgstr "Naslov"
+
+#: blog/templates/admin/blog/blogpost/change_form.html:86
+msgid "Bold"
+msgstr "Podebljano"
+
+#: blog/templates/admin/blog/blogpost/change_form.html:87
+msgid "Italic"
+msgstr "Kurziv"
+
+#: blog/templates/admin/blog/blogpost/change_form.html:88
+msgid "Strikethrough"
+msgstr "Precrtano"
+
+#: blog/templates/admin/blog/blogpost/change_form.html:90
+msgid "Link"
+msgstr "Poveznica"
+
+#: blog/templates/admin/blog/blogpost/change_form.html:91
+msgid "Upload image"
+msgstr "Prenesi sliku"
+
+#: blog/templates/admin/blog/blogpost/change_form.html:92
+msgid "Quote"
+msgstr "Citat"
+
+#: blog/templates/admin/blog/blogpost/change_form.html:93
+msgid "Inline code"
+msgstr "Kod u retku"
+
+#: blog/templates/admin/blog/blogpost/change_form.html:94
+msgid "Code block"
+msgstr "Blok koda"
+
+#: blog/templates/admin/blog/blogpost/change_form.html:96
+msgid "Bulleted list"
+msgstr "Popis s grafičkim oznakama"
+
+#: blog/templates/admin/blog/blogpost/change_form.html:97
+msgid "Numbered list"
+msgstr "Numerirani popis"
+
+#: blog/templates/admin/blog/blogpost/change_form.html:98
+msgid "Table"
+msgstr "Tablica"
+
+#: blog/templates/admin/blog/blogpost/change_form.html:99
+msgid "Math"
+msgstr "Matematika"
+
+#: blog/templates/admin/blog/blogpost/change_form.html:100
+msgid "Divider"
+msgstr "Razdjelnik"
+
+#: blog/templates/admin/blog/blogpost/change_form.html:102
+msgid "View"
+msgstr "Prikaz"
+
+#: blog/templates/admin/blog/blogpost/change_form.html:103
+msgid "Write"
+msgstr "Pisanje"
+
+#: blog/templates/admin/blog/blogpost/change_form.html:104
+msgid "Split"
+msgstr "Podijeljeno"
+
+#: blog/templates/admin/blog/blogpost/change_form.html:105
+msgid "Preview"
+msgstr "Pregled"
+
+#: blog/templates/admin/blog/blogpost/change_form.html:106
+msgid "Focus mode"
+msgstr "Način usredotočenosti"
+
+#: blog/templates/admin/blog/blogpost/change_form.html:106
+msgid "to exit"
+msgstr "za izlaz"
+
+#: blog/templates/admin/blog/blogpost/change_form.html:113
+msgid ""
+"Markdown. Math: $x$ inline, $$x$$ on its own line. Drop or paste images into"
+" the text."
+msgstr ""
+"Markdown. Matematika: $x$ u retku, $$x$$ u zasebnom retku. Slike povucite "
+"ili zalijepite u tekst."
+
+#: blog/templates/admin/blog/blogpost/change_form.html:121
+msgid "Publishing"
+msgstr "Objavljivanje"
+
+#: blog/templates/admin/blog/blogpost/change_form.html:129
+msgid "Publish date"
+msgstr "Datum objave"
+
+#: blog/templates/admin/blog/blogpost/change_form.html:134
+msgid "Author"
+msgstr "Autor"
+
+#: blog/templates/admin/blog/blogpost/change_form.html:141
+msgid "Featured image"
+msgstr "Istaknuta slika"
+
+#: blog/templates/admin/blog/blogpost/change_form.html:151
+msgid "Caption"
+msgstr "Opis slike"
+
+#: blog/templates/admin/blog/blogpost/change_form.html:159
+msgid "Organization"
+msgstr "Organizacija"
+
+#: blog/templates/admin/blog/blogpost/change_form.html:161
+#: blog/templates/blog/blog_list_partial.html:193
+msgid "Categories"
+msgstr "Kategorije"
+
+#: blog/templates/admin/blog/blogpost/change_form.html:166
+#: blog/templates/blog/blog_list_partial.html:219
+msgid "Tags"
+msgstr "Oznake"
+
+#: blog/templates/admin/blog/blogpost/change_form.html:173
+msgid "Delete post"
+msgstr "Izbriši objavu"
+
+#: blog/templates/blog/blog_detail_partial.html:18
+msgid "Back to Blog"
+msgstr "Natrag na blog"
+
+#: blog/templates/blog/blog_detail_partial.html:35
+#: blog/templates/blog/blog_detail_partial.html:38
+msgid "F d, Y"
+msgstr "j. E Y."
+
+#: blog/templates/blog/blog_detail_partial.html:38
+msgid "Updated:"
+msgstr "Ažurirano:"
+
+#: blog/templates/blog/blog_detail_partial.html:61
+#: blog/templates/blog/blog_detail_partial.html:126
+msgid "Share this post"
+msgstr "Podijelite ovu objavu"
+
+#: blog/templates/blog/blog_detail_partial.html:64
+#: blog/templates/blog/blog_detail_partial.html:131
+msgid "Share on X"
+msgstr "Podijeli na X-u"
+
+#: blog/templates/blog/blog_detail_partial.html:68
+#: blog/templates/blog/blog_detail_partial.html:135
+msgid "Share on Facebook"
+msgstr "Podijeli na Facebooku"
+
+#: blog/templates/blog/blog_detail_partial.html:72
+#: blog/templates/blog/blog_detail_partial.html:139
+msgid "Share on Reddit"
+msgstr "Podijeli na Redditu"
+
+#: blog/templates/blog/blog_detail_partial.html:75
+#: blog/templates/blog/blog_detail_partial.html:142
+#, python-format
+msgid "Check out this blog post: %(url)s"
+msgstr "Pogledajte ovu objavu na blogu: %(url)s"
+
+#: blog/templates/blog/blog_detail_partial.html:76
+#: blog/templates/blog/blog_detail_partial.html:143
+msgid "Share via Email"
+msgstr "Podijeli e-poštom"
+
+#: blog/templates/blog/blog_detail_partial.html:84
+#: blog/templates/blog/blog_list_partial.html:119
+msgid "Tags:"
+msgstr "Oznake:"
+
+#: blog/templates/blog/blog_detail_partial.html:99
+msgid "Related Posts"
+msgstr "Povezane objave"
+
+#: blog/templates/blog/blog_detail_partial.html:152
+msgid "About the Author"
+msgstr "O autoru"
+
+#: blog/templates/blog/blog_detail_partial.html:169
+#: home/templates/home/index_partial.html:57
+msgid "X (Twitter)"
+msgstr "X (Twitter)"
+
+#: blog/templates/blog/blog_detail_partial.html:170
+#: home/templates/home/index_partial.html:59
+#: home/templates/home/index_partial.html:291
+#: home/templates/home/index_partial.html:677
+msgid "Email"
+msgstr "E-pošta"
+
+#: blog/templates/blog/blog_detail_partial.html:180
+#: blog/templates/blog/blog_list_partial.html:247
+#: home/templates/home/index_partial.html:323
+#: home/templates/home/index_partial.html:709
+#, python-format
+msgid "%(name)s. All rights reserved."
+msgstr "%(name)s. Sva prava pridržana."
+
+#: blog/templates/blog/blog_list_partial.html:10 blog/views.py:70
+#: blog/views.py:118 home/templates/home/navbar.html:35
+msgid "Blog"
+msgstr "Blog"
+
+#: blog/templates/blog/blog_list_partial.html:12
+msgid "Blog pagination"
+msgstr "Stranice bloga"
+
+#: blog/templates/blog/blog_list_partial.html:20
+msgid "First"
+msgstr "Prva"
+
+#: blog/templates/blog/blog_list_partial.html:34
+msgid "Previous"
+msgstr "Prethodna"
+
+#: blog/templates/blog/blog_list_partial.html:64
+msgid "Next"
+msgstr "Sljedeća"
+
+#: blog/templates/blog/blog_list_partial.html:78
+msgid "Last"
+msgstr "Posljednja"
+
+#: blog/templates/blog/blog_list_partial.html:97
+msgid "Clear all filters"
+msgstr "Ukloni sve filtre"
+
+#: blog/templates/blog/blog_list_partial.html:101
+msgid "Categories:"
+msgstr "Kategorije:"
+
+#: blog/templates/blog/blog_list_partial.html:111
+#: blog/templates/blog/blog_list_partial.html:129
+#, python-format
+msgid "Remove %(name)s"
+msgstr "Ukloni %(name)s"
+
+#: blog/templates/blog/blog_list_partial.html:152
+#: projects/templates/projects/projects_list_partial.html:20
+msgid "No image"
+msgstr "Nema slike"
+
+#: blog/templates/blog/blog_list_partial.html:160
+msgid "M d, Y"
+msgstr "j. E Y."
+
+#: blog/templates/blog/blog_list_partial.html:174
+#: projects/templates/projects/projects_list_partial.html:32
+msgid "Read More"
+msgstr "Pročitaj više"
+
+#: blog/templates/blog/blog_list_partial.html:182
+msgid "No blog posts available yet."
+msgstr "Još nema objava na blogu."
+
+#: blog/templates/blog/blog_list_partial.html:210
+msgid "No categories yet."
+msgstr "Još nema kategorija."
+
+#: blog/templates/blog/blog_list_partial.html:235
+msgid "No tags yet."
+msgstr "Još nema oznaka."
+
+#: blog/views.py:72
+#, python-format
+msgid "Articles by %(name)s on %(items)s."
+msgstr "Članci autora %(name)s o temama: %(items)s."
+
+#: blog/views.py:73
+#, python-format
+msgid "Articles by %(name)s."
+msgstr "Članci autora %(name)s."
+
+#: blog/views.py:117 home/templates/home/navbar.html:27 projects/views.py:32
+msgid "Home"
+msgstr "Početna"
+
+#: home/seo.py:44
+#, python-format
+msgid "%(names)s and %(last)s"
+msgstr "%(names)s i %(last)s"
+
+#: home/templates/base_layout.html:13
+#, python-format
+msgid "%(name)s: software engineering portfolio, projects and blog."
+msgstr "%(name)s: portfelj, projekti i blog o razvoju softvera."
+
+#: home/templates/home/index_partial.html:36
+msgid "Resume"
+msgstr "Životopis"
+
+#: home/templates/home/index_partial.html:38
+msgid "Portfolio"
+msgstr "Portfelj"
+
+#: home/templates/home/index_partial.html:50
+msgid "Location"
+msgstr "Lokacija"
+
+#: home/templates/home/index_partial.html:76
+msgid "Expertise"
+msgstr "Stručnost"
+
+#: home/templates/home/index_partial.html:106
+msgid "Technical Strengths"
+msgstr "Tehničke vještine"
+
+#: home/templates/home/index_partial.html:130
+msgid "Education"
+msgstr "Obrazovanje"
+
+#: home/templates/home/index_partial.html:153
+msgid "Work Experience"
+msgstr "Radno iskustvo"
+
+#: home/templates/home/index_partial.html:184
+msgid "Academic Experience"
+msgstr "Akademsko iskustvo"
+
+#: home/templates/home/index_partial.html:214
+#: home/templates/home/navbar.html:44
+#: projects/templates/projects/projects_list_partial.html:9
+#: projects/views.py:15 projects/views.py:34
+msgid "Projects"
+msgstr "Projekti"
+
+#: home/templates/home/index_partial.html:243
+msgid "Volunteer Work"
+msgstr "Volonterski rad"
+
+#: home/templates/home/index_partial.html:273
+#: home/templates/home/index_partial.html:659
+msgid "Contact"
+msgstr "Kontakt"
+
+#: home/templates/home/index_partial.html:281
+#: home/templates/home/index_partial.html:667
+msgid "Website"
+msgstr "Web-stranica"
+
+#: home/templates/home/index_partial.html:284
+#: home/templates/home/index_partial.html:670
+msgid "Name"
+msgstr "Ime"
+
+#: home/templates/home/index_partial.html:286
+#: home/templates/home/index_partial.html:672
+msgid "Full Name"
+msgstr "Ime i prezime"
+
+#: home/templates/home/index_partial.html:289
+#: home/templates/home/index_partial.html:675
+msgid "Email address"
+msgstr "Adresa e-pošte"
+
+#: home/templates/home/index_partial.html:294
+#: home/templates/home/index_partial.html:296
+#: home/templates/home/index_partial.html:680
+#: home/templates/home/index_partial.html:682
+msgid "Subject"
+msgstr "Predmet"
+
+#: home/templates/home/index_partial.html:299
+#: home/templates/home/index_partial.html:685
+msgid "Message"
+msgstr "Poruka"
+
+#: home/templates/home/index_partial.html:301
+#: home/templates/home/index_partial.html:687
+msgid "Write message"
+msgstr "Napišite poruku"
+
+#: home/templates/home/index_partial.html:308
+#: home/templates/home/index_partial.html:694
+msgid "Submit"
+msgstr "Pošalji"
+
+#: home/templates/home/index_partial.html:343
+msgid "GitHub Repos"
+msgstr "GitHub repozitoriji"
+
+#: home/templates/home/index_partial.html:357
+msgid "Software Development"
+msgstr "Razvoj softvera"
+
+#: home/templates/home/index_partial.html:482
+msgid "Features:"
+msgstr "Značajke:"
+
+#: home/templates/home/index_partial.html:492
+msgid "Special Thanks:"
+msgstr "Posebne zahvale:"
+
+#: home/templates/home/index_partial.html:500
+msgid "Teammates:"
+msgstr "Članovi tima:"
+
+#: home/templates/home/index_partial.html:510
+#: home/templates/home/index_partial.html:558
+#: home/templates/home/index_partial.html:573
+#: projects/templates/projects/project_detail_partial.html:26
+msgid "Built with:"
+msgstr "Izrađeno s:"
+
+#: home/templates/home/index_partial.html:519
+msgid "Read more..."
+msgstr "Pročitaj više..."
+
+#: home/templates/home/index_partial.html:536
+msgid "Web Development"
+msgstr "Web-razvoj"
+
+#: home/templates/home/index_partial.html:602
+msgid "Math and Physics"
+msgstr "Matematika i fizika"
+
+#: home/templates/home/navbar.html:11 home/templates/home/navbar.html:60
+msgid "Toggle dark mode"
+msgstr "Uključi ili isključi tamni način"
+
+#: home/templates/home/navbar.html:15
+msgid "Toggle navigation"
+msgstr "Prikaži ili sakrij izbornik"
+
+#: home/templates/home/navbar.html:50
+msgid "Language"
+msgstr "Jezik"
+
+#: home/views.py:65
+msgid "Thank you, your message has been received."
+msgstr "Hvala, vaša je poruka primljena."
+
+#: home/views.py:85
+msgid "Too many messages. Please try again later."
+msgstr "Previše poruka. Pokušajte ponovno kasnije."
+
+#: home/views.py:95
+msgid "Name is required"
+msgstr "Ime je obavezno"
+
+#: home/views.py:97
+msgid "Email is required"
+msgstr "E-pošta je obavezna"
+
+#: home/views.py:99
+msgid "Message is required"
+msgstr "Poruka je obavezna"
+
+#: home/views.py:103
+msgid "Name is too long"
+msgstr "Ime je predugo"
+
+#: home/views.py:104
+msgid "Email is too long"
+msgstr "Adresa e-pošte je preduga"
+
+#: home/views.py:105
+msgid "Subject is too long"
+msgstr "Predmet je predug"
+
+#: home/views.py:106
+msgid "Message is too long"
+msgstr "Poruka je preduga"
+
+#: home/views.py:115
+msgid "Please enter a valid email address"
+msgstr "Unesite valjanu adresu e-pošte"
+
+#: home/views.py:120
+msgid "Verification failed. Please try again."
+msgstr "Provjera nije uspjela. Pokušajte ponovno."
+
+#: home/views.py:161
+msgid "An error occurred while sending your message. Please try again later."
+msgstr "Došlo je do pogreške pri slanju poruke. Pokušajte ponovno kasnije."
+
+#: projects/templates/projects/project_detail_partial.html:14
+msgid "Back to projects"
+msgstr "Natrag na projekte"
+
+#: projects/templates/projects/project_detail_partial.html:18
+msgid "Back to portfolio"
+msgstr "Natrag na portfelj"
+
+#: projects/templates/projects/project_detail_partial.html:24
+msgid "About the project"
+msgstr "O projektu"
+
+#: projects/views.py:17
+#, python-format
+msgid "Projects by %(name)s including %(items)s."
+msgstr "Projekti autora %(name)s, među njima %(items)s."
+
+#: projects/views.py:18
+#, python-format
+msgid "Projects by %(name)s."
+msgstr "Projekti autora %(name)s."

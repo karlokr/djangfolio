@@ -8,6 +8,9 @@ from django.db import models
 from django.urls import reverse
 from django.utils.html import format_html
 
+from modeltranslation.admin import TranslationAdmin, TranslationTabularInline
+
+from home.admin_mixins import translation_pill
 from home.admin_widgets import ImagePreviewWidget
 from projects.models import (
     CompanyProjectLink, GitHubProjectLink, InstitutionProjectLink, LiveProjectLink,
@@ -17,7 +20,7 @@ from projects.models import (
 )
 
 
-class RowsInline(admin.TabularInline):
+class RowsMixin:
     """Compact rows; an empty group starts collapsed on an existing project."""
     extra = 0
     collapse_when_empty = True
@@ -29,6 +32,14 @@ class RowsInline(admin.TabularInline):
         empty = obj is None or not self.model.objects.filter(project=obj).exists()
         self.classes = ['collapse'] if (self.collapse_when_empty and empty and obj) else []
         return super().get_formset(request, obj, **kwargs)
+
+
+class RowsInline(RowsMixin, admin.TabularInline):
+    """Rows of a model with nothing to translate (images, videos)."""
+
+
+class TranslatedRowsInline(RowsMixin, TranslationTabularInline):
+    """Rows with text in each language (one column per language)."""
 
 
 class ImageInline(RowsInline):
@@ -49,23 +60,23 @@ class VideoInline(RowsInline):
         return field
 
 
-class FeatureInline(RowsInline):
+class FeatureInline(TranslatedRowsInline):
     model = ProjectFeature
     collapse_when_empty = False
     verbose_name_plural = 'Features'
 
 
-class SpecialThanksInline(RowsInline):
+class SpecialThanksInline(TranslatedRowsInline):
     model = ProjectSpecialThanks
     verbose_name_plural = 'Special thanks'
 
 
-class TeammatesInline(RowsInline):
+class TeammatesInline(TranslatedRowsInline):
     model = ProjectTeammate
     verbose_name_plural = 'Teammates'
 
 
-class LinkInline(RowsInline):
+class LinkInline(TranslatedRowsInline):
     fields = ['text', 'exact_url', 'pretty_url']
 
 
@@ -99,9 +110,9 @@ class PlayStoreLinkInline(LinkInline):
     verbose_name_plural = 'Links: Play Store'
 
 
-class ProjectAdmin(admin.ModelAdmin):
+class ProjectAdmin(TranslationAdmin):
     prepopulated_fields = {'slug': ('title',)}
-    list_display = ['thumbnail', 'title', 'technology', 'pub_date', 'page_link']
+    list_display = ['thumbnail', 'title', 'technology', 'translated', 'pub_date', 'page_link']
     list_display_links = ['thumbnail', 'title']
     search_fields = ['title', 'technology', 'short_description']
     ordering = ['-pub_date']
@@ -113,7 +124,8 @@ class ProjectAdmin(admin.ModelAdmin):
     basics = ('title', 'slug', 'technology')
 
     def get_fieldsets(self, request, obj=None):
-        return (
+        # Each translated field expands to one per language (title_en, title_hr).
+        return self._patch_fieldsets((
             ('Project', {'fields': self.basics}),
             ('Descriptions', {
                 'fields': ('short_description', 'long_description'),
@@ -125,11 +137,11 @@ class ProjectAdmin(admin.ModelAdmin):
                 'description': 'Projects are listed newest first by date. The anchor is the '
                                'id used for links to this project on the home page.',
             }),
-        )
+        ))
 
     def formfield_for_dbfield(self, db_field, request, **kwargs):
         if db_field.name in ('short_description', 'long_description'):
-            rows = 3 if db_field.name == 'short_description' else 8
+            rows = 3 if db_field.name.startswith('short') else 8
             kwargs['widget'] = forms.Textarea(attrs={'rows': rows, 'class': 'admin-autogrow vLargeTextField'})
         field = super().formfield_for_dbfield(db_field, request, **kwargs)
         if db_field.name == 'pub_date' and field:
@@ -147,6 +159,10 @@ class ProjectAdmin(admin.ModelAdmin):
         if not image:
             return format_html('<span class="admin-thumb admin-thumb-empty"></span>')
         return format_html('<img class="admin-thumb" src="{}" alt="" loading="lazy">', image.image.url)
+
+    @admin.display(description='Croatian')
+    def translated(self, obj):
+        return translation_pill(obj, ('title', 'short_description', 'long_description'))
 
     @admin.display(description='Page')
     def page_link(self, obj):

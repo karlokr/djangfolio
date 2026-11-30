@@ -1565,8 +1565,11 @@ body.modal-open {
     display: none;
 }
 
-/* Dark mode toggle button */
-#theme-toggle {
+/* Dark mode toggle buttons (mobile and desktop). On desktop their padding
+   (in navbar.html) leaves 16px on each side of the icon: to the last menu
+   link's text, and to the first flag (whose link adds 4px of its own). */
+#theme-toggle,
+#theme-toggle-desktop {
     outline: none !important;
     box-shadow: none !important;
     border: none !important;
@@ -1574,11 +1577,76 @@ body.modal-open {
 
 #theme-toggle:focus,
 #theme-toggle:active,
-#theme-toggle:hover {
+#theme-toggle:hover,
+#theme-toggle-desktop:focus,
+#theme-toggle-desktop:active,
+#theme-toggle-desktop:hover {
     outline: none !important;
     box-shadow: none !important;
     border: none !important;
     text-decoration: none !important;
+}
+
+/* Keyboard focus still shows, as on the flags beside it. */
+#theme-toggle:focus-visible,
+#theme-toggle-desktop:focus-visible {
+    outline: 2px solid var(--color-primary) !important;
+    outline-offset: -2px;
+}
+
+/* Language switch: a flag per language beside the dark mode toggle. The
+   current language's flag is shown plainly; the others are faded until
+   hovered or focused. */
+.language-switch {
+    display: flex;
+    align-items: center;
+    /* With the links' 4px padding, 12px between the flags, the same as
+       between the theme icon and the first flag. */
+    gap: 0.25rem;
+    margin-right: 0.5rem;
+}
+
+/* On mobile the flags come first, pushed right next to the toggle: 16px
+   from the last flag to the icon (4px link padding + 12px toggle padding),
+   and 12px from the icon to the menu button. */
+.language-switch-mobile {
+    margin-left: auto;
+    margin-right: 0;
+}
+
+.language-switch-link {
+    display: inline-flex;
+    padding: 0.25rem;
+    border-radius: 4px;
+    line-height: 1;
+    font-size: 0.8rem;
+    color: var(--color-text-black);
+    opacity: 0.45;
+    filter: grayscale(0.6);
+    transition: opacity 0.2s ease, filter 0.2s ease;
+}
+
+.language-switch-link img {
+    display: block;
+    width: 20px;
+    height: 15px;
+    border-radius: 2px;
+    /* A neutral hairline edge, so the white parts of the flags don't melt
+       into a light navbar. */
+    box-shadow: 0 0 0 1px rgba(127, 127, 127, 0.35);
+}
+
+.language-switch-link.is-current,
+.language-switch-link:hover,
+.language-switch-link:focus-visible {
+    opacity: 1;
+    filter: none;
+    text-decoration: none;
+}
+
+.language-switch-link:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 1px;
 }
 
 /* Submit button styling - yellow outline like Read More */

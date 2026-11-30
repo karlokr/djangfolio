@@ -4,6 +4,7 @@
   "description": "Django portfolio site static dependencies",
   "private": true,
   "dependencies": {
+    "@fontsource/hind": "^5.3.0",
     "@fortawesome/fontawesome-free": "^7.3.1",
     "@highlightjs/cdn-assets": "^11.12.0",
     "bootstrap-4": "npm:bootstrap@4.6.2",
@@ -11,8 +12,7 @@
     "htmx.org": "^2.0.11",
     "jquery-3": "npm:jquery@3.7.1",
     "katex": "^0.19.0",
-    "popper.js": "1.16.1",
-    "typeface-hind": "^1.1.13"
+    "popper.js": "1.16.1"
   },
   "scripts": {
     "postinstall": "echo 'Dependencies installed successfully'"

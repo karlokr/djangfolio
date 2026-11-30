@@ -1,13 +1,15 @@
 from django.contrib import admin
 from django.db import models
 
+from modeltranslation.admin import TranslationAdmin
+
 from .admin_mixins import SingletonAdminMixin
 from .admin_widgets import ImagePreviewWidget
 from .models import SiteConfiguration
 
 
 @admin.register(SiteConfiguration)
-class SiteConfigurationAdmin(SingletonAdminMixin, admin.ModelAdmin):
+class SiteConfigurationAdmin(SingletonAdminMixin, TranslationAdmin):
     """The site-wide settings: one row, edited in place."""
 
     formfield_overrides = {

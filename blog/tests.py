@@ -123,16 +123,20 @@ class PostEditorAdminTests(TestCase):
     def test_add_page_renders_editor(self):
         response = self.client.get('/admin/blog/blogpost/add/')
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, 'id="pe-editor"')
-        self.assertContains(response, 'class="pe-title"')
+        # One editor per language.
+        self.assertContains(response, 'id="pe-editor-en"')
+        self.assertContains(response, 'id="pe-editor-hr"')
+        self.assertContains(response, 'name="title_hr"')
+        self.assertContains(response, 'pe-title')
         self.assertContains(response, 'blog/admin/post_editor.js')
 
     def test_save_from_editor(self):
         from blog.models import BlogPost
         tag, _ = BlogTag.objects.get_or_create(slug='python', defaults={'name': 'Python'})
         response = self.client.post('/admin/blog/blogpost/add/', {
-            'title': 'Hello', 'slug': 'hello', 'author': 'Me', 'excerpt': 'Short.',
-            'content': 'Body with $x^2$.', 'featured_image_caption': '',
+            'title_en': 'Hello', 'title_hr': 'Bok', 'slug': 'hello', 'author': 'Me',
+            'excerpt_en': 'Short.', 'excerpt_hr': 'Kratko.',
+            'content_en': 'Body with $x^2$.', 'content_hr': 'Tekst s $x^2$.',
             'tags': [tag.pk], 'created_date_0': '2026-11-29', 'created_date_1': '10:00:00',
             '_continue': '1',
         })
@@ -140,6 +144,7 @@ class PostEditorAdminTests(TestCase):
         post = BlogPost.objects.get(slug='hello')
         self.assertEqual(list(post.tags.all()), [tag])
         self.assertFalse(post.published)
+        self.assertEqual((post.title_en, post.title_hr), ('Hello', 'Bok'))
 
     def test_preview_renders_math(self):
         response = self.client.post('/markdownx/markdownify/', {'content': 'Area $a^2$'})

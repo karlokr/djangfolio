@@ -1,0 +1,46 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-29 18:01-0600\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Language-Team: Croatian\n"
+"Language: hr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2;\n"
+
+#: home/static/home/js/scripts.js:254
+msgid "No description"
+msgstr "Nema opisa"
+
+#: home/static/home/js/scripts.js:258
+msgid "Unknown"
+msgstr "Nepoznato"
+
+#: home/static/home/js/scripts.js:279
+msgid "See more..."
+msgstr "Pogledaj više..."
+
+#: home/static/home/js/scripts.js:402 home/static/home/js/scripts.js:490
+msgid "Please fill in all required fields."
+msgstr "Ispunite sva obavezna polja."
+
+#: home/static/home/js/scripts.js:409 home/static/home/js/scripts.js:497
+msgid ""
+"Please wait for the verification below the message box to finish, then send "
+"again."
+msgstr ""
+"Pričekajte da se dovrši provjera ispod okvira za poruku, a zatim ponovno "
+"pošaljite."
+
+#: home/static/home/js/scripts.js:451 home/static/home/js/scripts.js:539
+msgid "Sorry, there was an error sending your message."
+msgstr "Nažalost, došlo je do pogreške pri slanju poruke."

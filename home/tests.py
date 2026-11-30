@@ -484,11 +484,15 @@ class SeoDiscoveryTests(TestCase):
         config.save()
         xml = self.client.get('/sitemap.xml', HTTP_HOST='example.com').content.decode()
         locations = re.findall(r'<loc>([^<]+)</loc>', xml)
-        self.assertEqual(sorted(locations), sorted([
-            'https://example.com/', 'https://example.com/blog/',
-            'https://example.com/blog/a-post/', 'https://example.com/projects/pipeline-kit/',
-        ]))
+        english = ['/', '/blog/', '/blog/a-post/', '/projects/pipeline-kit/']
+        # Each page in every language, linked to its translations.
+        self.assertEqual(sorted(locations), sorted(
+            [f'https://example.com{p}' for p in english] +
+            [f'https://example.com/hr{p}' for p in english]
+        ))
         self.assertIn('<lastmod>', xml)
+        self.assertIn('hreflang="hr" href="https://example.com/hr/blog/a-post/"', xml)
+        self.assertIn('hreflang="x-default" href="https://example.com/blog/a-post/"', xml)
         config.show_projects_link = True
         config.save()
         xml = self.client.get('/sitemap.xml', HTTP_HOST='example.com').content.decode()
@@ -564,11 +568,30 @@ TWO_LANGUAGES = [('en', 'English'), ('fr', 'Français')]
 class LanguageTests(TestCase):
     """English keeps the plain addresses; other languages get a prefix."""
 
+    @override_settings(LANGUAGES=[('en', 'English')])
     def test_single_language_has_no_alternates_or_menu(self):
         response = self.client.get('/blog/')
         self.assertContains(response, '<html lang="en">')
         self.assertNotContains(response, 'hreflang=')
-        self.assertNotContains(response, 'language-menu')
+        self.assertNotContains(response, 'language-switch')
+
+    def test_croatian_is_on(self):
+        response = self.client.get('/hr/blog/')
+        self.assertContains(response, '<html lang="hr">')
+        self.assertContains(response, '>Početna<')
+        self.assertContains(response, 'hreflang="hr"')
+
+    def test_content_falls_back_to_english(self):
+        from blog.models import BlogPost
+        BlogPost.objects.create(title_en='Only English', slug='only-en', excerpt_en='x',
+                                content_en='Hello', published=True)
+        BlogPost.objects.create(title_en='Both', title_hr='Oba', slug='both', excerpt_en='x',
+                                content_en='Hello', content_hr='Bok', published=True)
+        self.assertContains(self.client.get('/hr/blog/only-en/'), 'Only English')
+        response = self.client.get('/hr/blog/both/')
+        self.assertContains(response, 'Oba')
+        self.assertContains(response, 'Bok')
+        self.assertContains(self.client.get('/blog/both/'), 'Both')
 
     def test_scripts_get_a_catalog(self):
         response = self.client.get('/jsi18n/')
@@ -593,8 +616,17 @@ class LanguageTests(TestCase):
         self.assertContains(response, '<link rel="alternate" hreflang="en" href="http://testserver/blog/">')
         self.assertContains(response, '<link rel="alternate" hreflang="fr" href="http://testserver/fr/blog/">')
         self.assertContains(response, '<link rel="alternate" hreflang="x-default" href="http://testserver/blog/">')
-        self.assertContains(response, 'class="navbar-nav language-menu"')
+        self.assertContains(response, 'class="language-switch ')
         self.assertContains(response, 'hreflang="fr" lang="fr"')
+        # French has no flag, so it shows its code.
+        self.assertRegex(response.content.decode(), r'hreflang="fr"[^>]*>\s*FR\s*</a>')
+
+    def test_switch_shows_flags(self):
+        response = self.client.get('/hr/')
+        html = response.content.decode()
+        self.assertRegex(html, r'src="/static/home/flags/ca\.(\w+\.)?svg" alt="English"')
+        self.assertRegex(html, r'src="/static/home/flags/hr\.(\w+\.)?svg" alt="Hrvatski"')
+        self.assertContains(response, 'hreflang="hr" lang="hr" title="Hrvatski" aria-current="true"')
 
     @override_settings(LANGUAGES=TWO_LANGUAGES)
     def test_contact_form_posts_in_page_language(self):

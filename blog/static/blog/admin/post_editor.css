@@ -408,3 +408,24 @@ body.pe-focus-on { overflow: hidden; }
 .pe-has-error input, .pe-has-error textarea, .pe-has-error .markdownx-editor { border-color: var(--error-fg) !important; }
 .pe-layout .errorlist { margin: 0 0 6px !important; padding: 0 !important; color: var(--error-fg); font-size: 13px; background: none !important; }
 .pe-layout .errorlist li { background: none !important; padding: 0 !important; border: 0 !important; color: var(--error-fg) !important; font-size: 13px; }
+
+/* ---- Languages ---------------------------------------------------------- */
+.pe-langbar .admin-langbar { margin: 0; }
+.pe-lang-tag {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 1px 8px;
+    border-radius: 999px;
+    font: 600 11px/1.6 var(--pe-font);
+    letter-spacing: .03em;
+    text-transform: uppercase;
+    color: var(--pe-muted);
+    background: var(--pe-soft-bg);
+    border: 1px solid var(--pe-border);
+    vertical-align: middle;
+}
+/* Language tags only matter when both languages are on screen. */
+html:not([data-edit-lang="both"]) .pe-lang-tag { display: none; }
+.pe-title-wrap .pe-lang-tag { margin: 0 0 4px; }
+html[data-edit-lang="both"] .pe-editor + .pe-excerpt,
+html[data-edit-lang="both"] .pe-editor { margin-bottom: 24px; }

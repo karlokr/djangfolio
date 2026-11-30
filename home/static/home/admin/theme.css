@@ -542,3 +542,52 @@ ul.messagelist li {
 .login #content { padding: 20px 24px 28px; }
 .login .submit-row { position: static; border: 0; box-shadow: none; padding: 8px 0 0; background: transparent; backdrop-filter: none; }
 .login .submit-row input { width: 100%; }
+
+/* ---- Languages (admin.js) ----------------------------------------------- */
+.admin-langbar {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin: 0 0 16px;
+    padding: 4px;
+    border: 1px solid var(--hairline-color);
+    border-radius: 999px;
+    background: var(--darkened-bg);
+    font-size: 13px;
+}
+.admin-langbar span { padding: 0 8px 0 10px; color: var(--body-quiet-color); font-weight: 600; }
+.admin-langbar button {
+    border: 0;
+    background: transparent;
+    color: var(--body-medium-color);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font: 600 13px var(--font-family-primary);
+    cursor: pointer;
+}
+.admin-langbar button:hover { background: var(--body-bg); }
+.admin-langbar button.active { background: var(--admin-accent); color: var(--admin-accent-fg); }
+
+/* One language at a time hides the other's fields; side by side shows both. */
+html[data-edit-lang="en"] [data-lang]:not([data-lang="en"]),
+html[data-edit-lang="hr"] [data-lang]:not([data-lang="hr"]) { display: none !important; }
+
+/* A Croatian field still empty (the English text is shown on the site). */
+.admin-missing textarea, .admin-missing input[type=text], .admin-missing input[type=url] {
+    border-left: 3px solid var(--admin-accent) !important;
+}
+.admin-missing > label::after, .fieldBox.admin-missing label::after {
+    content: "  not translated";
+    color: var(--body-quiet-color);
+    font-weight: 400;
+    font-size: 12px;
+}
+.admin-pill-warn { color: #b7791f; border-color: rgba(183, 121, 31, .4); }
+html[data-theme="dark"] .admin-pill-warn { color: #f0b429; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .admin-pill-warn { color: #f0b429; } }
+html[data-edit-lang="both"] fieldset.admin-bilingual { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+html[data-edit-lang="both"] fieldset.admin-bilingual > .admin-span { grid-column: 1 / -1; }
+html[data-edit-lang="both"] fieldset.admin-bilingual > .form-row[data-lang="hr"] { border-left: 1px solid var(--hairline-color); }
+html[data-edit-lang="both"] fieldset.admin-bilingual .vTextField,
+html[data-edit-lang="both"] fieldset.admin-bilingual textarea { max-width: none; }
+@media (max-width: 900px) { html[data-edit-lang="both"] fieldset.admin-bilingual { display: block; } }

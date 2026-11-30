@@ -6,6 +6,8 @@ There is a single Resume; sections are attached to it automatically.
 from django import forms
 from django.contrib import admin
 
+from modeltranslation.admin import TranslationAdmin, TranslationTabularInline
+
 from home.admin_mixins import SingletonAdminMixin
 from resume.models import (
     AcademicExperience, AcademicExperienceItem, Education, ExpertiseItem,
@@ -20,7 +22,7 @@ def bullet_widget():
     return forms.Textarea(attrs={'rows': 2, 'class': 'admin-autogrow'})
 
 
-class BulletInline(admin.TabularInline):
+class BulletInline(TranslationTabularInline):
     """A section's bullet points, one compact row each."""
     fk_name = 'experience'
     fields = ['text']
@@ -33,11 +35,10 @@ class BulletInline(admin.TabularInline):
     def formfield_for_dbfield(self, db_field, request, **kwargs):
         if db_field.name == 'text':
             kwargs['widget'] = bullet_widget()
-            kwargs['label'] = ''
         return super().formfield_for_dbfield(db_field, request, **kwargs)
 
 
-class ResumeSectionAdmin(admin.ModelAdmin):
+class ResumeSectionAdmin(TranslationAdmin):
     """An entry in one resume section, attached to the single Resume."""
     exclude = ['resume']
     list_per_page = 50
@@ -57,7 +58,7 @@ class ResumeSectionAdmin(admin.ModelAdmin):
 
 # ---- Profile -----------------------------------------------------------------
 
-class ExpertiseInline(admin.TabularInline):
+class ExpertiseInline(TranslationTabularInline):
     model = ExpertiseItem
     fields = ['text']
     verbose_name = 'Expertise paragraph'
@@ -69,12 +70,11 @@ class ExpertiseInline(admin.TabularInline):
     def formfield_for_dbfield(self, db_field, request, **kwargs):
         if db_field.name == 'text':
             kwargs['widget'] = forms.Textarea(attrs={'rows': 3, 'class': 'admin-autogrow'})
-            kwargs['label'] = ''
         return super().formfield_for_dbfield(db_field, request, **kwargs)
 
 
 @admin.register(Resume)
-class ResumeAdmin(SingletonAdminMixin, admin.ModelAdmin):
+class ResumeAdmin(SingletonAdminMixin, TranslationAdmin):
     fieldsets = (
         ('Profile', {
             'fields': (('name', 'headline'), 'location', 'about_text'),
@@ -94,7 +94,7 @@ class ResumeAdmin(SingletonAdminMixin, admin.ModelAdmin):
 
 # ---- Skills ------------------------------------------------------------------
 
-class SkillInline(admin.TabularInline):
+class SkillInline(TranslationTabularInline):
     model = Skill
     fields = ['skill']
     verbose_name_plural = 'Skills in this group'
@@ -104,7 +104,7 @@ class SkillInline(admin.TabularInline):
 
 
 @admin.register(SkillGroup)
-class SkillGroupAdmin(admin.ModelAdmin):
+class SkillGroupAdmin(TranslationAdmin):
     list_display = ['skill_group', 'skill_list']
     ordering = ['pk']  # the order the resume shows them in
     search_fields = ['skill_group', 'skill__skill']
