@@ -13,5 +13,5 @@ Markdown==3.11.4
 django-axes==9.1.0
 django-modeltranslation~=0.20.6
 # Two-factor sign-in for the admin; segno draws the setup QR code.
-django-otp~=1.7.5
+django-otp~=1.8.0
 segno~=1.6.6
