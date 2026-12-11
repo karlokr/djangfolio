@@ -4,7 +4,7 @@
   "description": "Django portfolio site static dependencies",
   "private": true,
   "dependencies": {
-    "@fontsource/hind": "^5.3.0",
+    "@fontsource/hind": "^5.3.1",
     "@fortawesome/fontawesome-free": "^7.3.1",
     "@highlightjs/cdn-assets": "^11.12.0",
     "bootstrap-4": "npm:bootstrap@4.6.2",
