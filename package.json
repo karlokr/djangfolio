@@ -6,7 +6,7 @@
   "dependencies": {
     "@fontsource/hind": "^5.3.0",
     "@fortawesome/fontawesome-free": "^7.3.1",
-    "@highlightjs/cdn-assets": "^11.12.0",
+    "@highlightjs/cdn-assets": "^11.13.0",
     "bootstrap-4": "npm:bootstrap@4.6.2",
     "dompurify": "^3.5.0",
     "htmx.org": "^2.0.11",
