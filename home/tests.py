@@ -146,6 +146,9 @@ class RobotsTxtTests(TestCase):
         self.assertEqual(response['Content-Type'], 'text/plain')
         self.assertContains(response, 'Disallow: /blog/?*tag=')
         self.assertContains(response, 'Disallow: /blog/?*category=')
+        # The same pages in other languages (/hr/blog/).
+        self.assertContains(response, 'Disallow: /*/blog/?*tag=')
+        self.assertContains(response, 'Disallow: /*/blog/?*category=')
 
 
 class HtmxTabTitleTests(TestCase):

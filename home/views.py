@@ -214,6 +214,8 @@ def github_repos(request):
 ROBOTS_TXT = """User-agent: *
 Disallow: /blog/?*category=
 Disallow: /blog/?*tag=
+Disallow: /*/blog/?*category=
+Disallow: /*/blog/?*tag=
 """
 
 
